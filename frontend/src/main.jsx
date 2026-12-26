@@ -7,6 +7,8 @@ import './styles/layout.css'
 import './styles/pages.css'
 import './styles/scenes.css'
 import './styles/sign-in.css'
+import './styles/home.css'
+import './styles/request.css'
 import './styles/bookings.css'
 
 import { StrictMode } from 'react'

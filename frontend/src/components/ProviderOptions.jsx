@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { MODE_WARNING } from '../lib/bookings'
+import { describeService } from '../lib/services'
 import { useConversation } from '../state/conversation'
 import { useBookingAction } from '../state/queries'
 import { Button, ButtonLink } from './Button'
 import { Dialog } from './Dialog'
 import { ProviderFacts } from './ProviderFacts'
+import { ShopFront } from './Street'
 
 function ConfirmBooking({ provider, result, onClose }) {
   const navigate = useNavigate()
@@ -53,28 +55,28 @@ function ConfirmBooking({ provider, result, onClose }) {
 export function ProviderOptions({ result }) {
   const [chosen, setChosen] = useState(null)
   const { bookedPlaceId, providers, source } = result
+  const { drawing } = describeService(result.service ?? providers[0].name)
 
   return (
     <div className="options">
       <ol className="options-list">
         {providers.map((provider, index) => (
           <li key={provider.placeId} className="option">
+            <ShopFront name={provider.name} drawing={drawing} />
             <div className="option-text">
-              <div className="option-title">
-                <h3>{provider.name}</h3>
-                {index === 0 && providers.length > 1 && <span className="tag tag-accent">Best match</span>}
-              </div>
+              {index === 0 && providers.length > 1 && <span className="tag tag-attention option-best">Best match</span>}
+              <h3>{provider.name}</h3>
               <ProviderFacts provider={provider} />
               {provider.reason && <p>{provider.reason}</p>}
               <p className="option-address">{provider.address}</p>
             </div>
             {!bookedPlaceId && (
-              <Button variant={index === 0 ? 'primary' : 'secondary'} size="small" onClick={() => setChosen(provider)} aria-label={`Book ${provider.name}`}>
+              <Button variant={index === 0 ? 'primary' : 'secondary'} onClick={() => setChosen(provider)} aria-label={`Book ${provider.name}`}>
                 Book
               </Button>
             )}
             {bookedPlaceId === provider.placeId && (
-              <ButtonLink variant="secondary" size="small" to={`/bookings/${result.requestId}`}>
+              <ButtonLink variant="secondary" to={`/bookings/${result.requestId}`}>
                 View booking
               </ButtonLink>
             )}

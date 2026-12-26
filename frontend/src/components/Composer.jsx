@@ -27,9 +27,12 @@ function useDictation(onText) {
   return { isSupported: Boolean(SpeechRecognition), isListening, toggle }
 }
 
-/** Message box that grows with its text. Enter sends, Shift+Enter starts a new line. */
-export function Composer({ label, placeholder, busy, onSend, children }) {
-  const [text, setText] = useState('')
+/**
+ * Message box that grows with its text. Enter sends, Shift+Enter starts a new line.
+ * `starter` is text to begin with. Give the composer a new `key` to begin again with another one.
+ */
+export function Composer({ label, placeholder, busy, onSend, children, starter = '' }) {
+  const [text, setText] = useState(starter)
   const input = useRef(null)
   const dictation = useDictation((words) => {
     setText((prev) => (prev ? `${prev.trimEnd()} ${words}` : words))
@@ -61,7 +64,8 @@ export function Composer({ label, placeholder, busy, onSend, children }) {
           placeholder={placeholder}
           value={text}
           maxLength={1000}
-          autoFocus={hasKeyboard}
+          autoFocus={hasKeyboard || starter !== ''}
+          onFocus={(event) => event.target.setSelectionRange(text.length, text.length)}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             // While composing, for example in Japanese, Enter picks a word.

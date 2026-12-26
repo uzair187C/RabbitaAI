@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+
+  --font-body: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Gabarito Variable', 'Onest Variable', system-ui, sans-serif;
+
+  --mint: #3dffb0;
+  --forest: #0b3b2c;
+
+  /* Each colour is a light value and a dark value. The dark set is the app's original palette. */
+  --bg: light-dark(#eff5f2, #0e1017);
+  --surface: light-dark(#ffffff, #171b26);
+  --sunken: light-dark(#e3ece7, #1f2433);
+  --line: light-dark(#cfdcd5, #2c3347);
+  --control-line: light-dark(#7d9489, #66718c);
+  --ink: light-dark(#0f2a20, #f2f4f8);
+  --ink-soft: light-dark(#4a6257, #a8b0c0);
+
+  --primary: light-dark(#0b6b4b, #3dffb0);
+  --primary-hover: light-dark(#085239, #7affca);
+  --on-primary: light-dark(#ffffff, #07140f);
+  --primary-soft: light-dark(#d3f3e4, #17392f);
+  --on-primary-soft: light-dark(#07432f, #a5f7d5);
+
+  --attention: light-dark(#ffe2a3, #4a3510);
+  --on-attention: light-dark(#4d3300, #ffd98a);
+  --danger: light-dark(#b3263e, #ff8095);
+  --star: light-dark(#b56a00, #ffb830);
+
+  --radius-small: 8px;
+  --radius: 14px;
+  --radius-bubble: 20px;
+
+  --nav-height: 0px;
+}

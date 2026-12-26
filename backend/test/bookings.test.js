@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { createOfflineAgent } from '../src/services/agent/offline.js';
+import { Booking } from '../src/models/Booking.js';
 import { startApp } from './helpers.js';
 
 // Tests replace single methods here; anything not replaced uses the offline agent.
@@ -152,4 +153,35 @@ test('limits how fast one person can use the assistant', async () => {
   for (let i = 0; i < 16; i += 1) statuses.push((await app.as('eager').post('/api/requests', { message: 'hi' })).status);
   assert.deepEqual([statuses[14], statuses[15]], [200, 429]);
   await app.as('bilal').post('/api/requests', { message: 'hi' }).expect(200);
+});
+
+test('opens a booking from the previous version, without its phone number', async () => {
+  await Booking.collection.insertOne({
+    requestId: 'REQ-12345',
+    userFirebaseUid: 'ayesha',
+    status: 'received',
+    originalRequest: 'Fix my AC',
+    serviceQuery: 'AC repair',
+    selectedProvider: { name: 'Cool Air', phone: '+15550001111', placeId: 'x' },
+    conversation: [{ direction: 'outbound', message: 'Hello', sentBy: 'ai', timestamp: new Date() }],
+    createdAt: new Date(),
+  });
+  const booking = await get('REQ-12345');
+  assert.equal(booking.status, 'completed');
+  assert.equal(booking.messages.length, 1);
+  assert.doesNotMatch(JSON.stringify(booking), /5550001111/);
+});
+
+test('an open booking from the previous version can be cancelled but not messaged', async () => {
+  await Booking.collection.insertOne({
+    requestId: 'REQ-54321',
+    userFirebaseUid: 'ayesha',
+    status: 'pending',
+    originalRequest: 'Fix my AC',
+    selectedProvider: { name: 'Cool Air', phone: '+15550001111' },
+    conversation: [],
+  });
+  await app.as('ayesha').post('/api/requests/REQ-54321/messages', { message: 'hi' }).expect(409);
+  await app.as('ayesha').post('/api/requests/REQ-54321/cancel').expect(200);
+  assert.equal(app.messenger.sent.length, 0);
 });

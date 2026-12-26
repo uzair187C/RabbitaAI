@@ -40,11 +40,12 @@ export function createOfflineAgent() {
 
     async readProviderMessage({ booking }) {
       const last = booking.conversation.at(-1)?.message ?? '';
-      if (last.includes('?')) {
+      const question = last.match(/[^.!?]*\?/)?.[0].trim();
+      if (question) {
         return {
           outcome: 'ask_customer',
           reply: null,
-          question: `${booking.selectedProvider.name} asks: ${last}`,
+          question: `${booking.selectedProvider.name} asks: ${question}`,
           scheduledTime: null,
         };
       }

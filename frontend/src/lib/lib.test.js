@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { describeStatus } from './bookings'
 import { formatDay, formatDistance } from './format'
+import { sortOptions } from './options'
 import { isValidPhone, joinPhone, splitPhone } from './phone'
 import { checkForm, toForm, toProfile } from './profile'
+import { describeService } from './services'
 
 describe('phone numbers', () => {
   test('drops the leading zero people type at home', () => {
@@ -66,4 +68,23 @@ test('short distances are in metres', () => {
 test('a question outranks the status, but not on a closed booking', () => {
   expect(describeStatus({ status: 'pending', needsReply: true }).tone).toBe('attention')
   expect(describeStatus({ status: 'cancelled', needsReply: true }).label).toBe('Cancelled')
+})
+
+test('places can be ordered by distance or rating, with unknown values last', () => {
+  const places = [
+    { name: 'Far', distanceKm: 3, rating: 4.8, ratingCount: 10 },
+    { name: 'New', distanceKm: 0.5, rating: null, ratingCount: 0 },
+    { name: 'Popular', distanceKm: null, rating: 4.8, ratingCount: 90 },
+  ]
+  const order = (key) => sortOptions(places, key).map((p) => p.name)
+  expect(order('match')).toEqual(['Far', 'New', 'Popular'])
+  expect(order('closest')).toEqual(['New', 'Far', 'Popular'])
+  expect(order('rated')).toEqual(['Popular', 'Far', 'New'])
+})
+
+test('services that share a word get their own picture', () => {
+  expect(describeService('AC repair').picture).toBe('cooling')
+  expect(describeService('Car repair').picture).toBe('car')
+  expect(describeService('Phone repair').picture).toBe('repair')
+  expect(describeService('Tailor').picture).toBe('shop')
 })

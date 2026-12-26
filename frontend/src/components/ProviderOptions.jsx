@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { MODE_WARNING } from '../lib/bookings'
-import { describeService } from '../lib/services'
+import { SORTS, sortOptions } from '../lib/options'
 import { useConversation } from '../state/conversation'
 import { useBookingAction } from '../state/queries'
 import { Button, ButtonLink } from './Button'
 import { Dialog } from './Dialog'
 import { ProviderFacts } from './ProviderFacts'
-import { ShopFront } from './Street'
+import { ServiceIcon } from './ServiceArt'
 
 function ConfirmBooking({ provider, result, onClose }) {
   const navigate = useNavigate()
@@ -55,23 +55,38 @@ function ConfirmBooking({ provider, result, onClose }) {
 export function ProviderOptions({ result }) {
   const [chosen, setChosen] = useState(null)
   const { bookedPlaceId, providers, source } = result
-  const { drawing } = describeService(result.service ?? providers[0].name)
+  const [sort, setSort] = useState(SORTS[0].key)
+  const best = providers[0].placeId
 
   return (
-    <div className="options">
+    <section className="options" aria-label="Places to choose from">
+      <header className="options-header">
+        <h2>
+          {providers.length} {providers.length === 1 ? 'place' : 'places'} near you
+        </h2>
+        {providers.length > 1 && (
+          <div className="sorts" role="group" aria-label="Order by">
+            {SORTS.map(({ key, label }) => (
+              <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
       <ol className="options-list">
-        {providers.map((provider, index) => (
-          <li key={provider.placeId} className="option">
-            <ShopFront name={provider.name} drawing={drawing} />
+        {sortOptions(providers, sort).map((provider) => (
+          <li key={provider.placeId} className={provider.placeId === best ? 'option option-best' : 'option'}>
+            <ServiceIcon service={result.service ?? provider.name} className="option-picture" />
             <div className="option-text">
-              {index === 0 && providers.length > 1 && <span className="tag tag-attention option-best">Best match</span>}
+              {provider.placeId === best && providers.length > 1 && <span className="tag tag-primary">Best match</span>}
               <h3>{provider.name}</h3>
               <ProviderFacts provider={provider} />
               {provider.reason && <p>{provider.reason}</p>}
               <p className="option-address">{provider.address}</p>
             </div>
             {!bookedPlaceId && (
-              <Button variant={index === 0 ? 'primary' : 'secondary'} onClick={() => setChosen(provider)} aria-label={`Book ${provider.name}`}>
+              <Button variant={provider.placeId === best ? 'primary' : 'secondary'} onClick={() => setChosen(provider)} aria-label={`Book ${provider.name}`}>
                 Book
               </Button>
             )}
@@ -87,6 +102,6 @@ export function ProviderOptions({ result }) {
         {source === 'google' ? 'Business details from Google Maps' : 'Sample businesses for development'}
       </p>
       {chosen && <ConfirmBooking provider={chosen} result={result} onClose={() => setChosen(null)} />}
-    </div>
+    </section>
   )
 }

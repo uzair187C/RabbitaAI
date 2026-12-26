@@ -1,42 +1,68 @@
 /*
- * Two colours carry the identity: indigo ink and marigold.
- * Marigold means "your move". Use it for the main action and for questions waiting on the
- * customer, and nowhere else inside the app, so that it always points at what to do next.
+ * A warm neighbourhood: apricot sky and bright awnings by day, plum dusk and lit windows by night.
+ * Tomato is the main action. Sun yellow is for a question waiting on the customer.
  */
 :root {
   color-scheme: light dark;
 
-  --font-body: 'Mona Sans Variable', system-ui, sans-serif;
-
-  --marigold: #ffb81c;
-  --indigo: #1b1842;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Baloo 2 Variable', 'Figtree Variable', system-ui, sans-serif;
 
   /* Each colour is a light value and a dark value. */
-  --bg: light-dark(#f6f6fb, #110f26);
-  --surface: light-dark(#ffffff, #1d1a3b);
-  --sunken: light-dark(#e9e9f3, #2a2650);
-  --line: light-dark(#dcdbe9, #332f5c);
-  --control-line: light-dark(#8685a3, #7a76a8);
-  --ink: light-dark(#1b1842, #f4f3fb);
-  --ink-soft: light-dark(#575479, #b4b1d3);
+  --bg: light-dark(#fff3ec, #2a1322);
+  --surface: light-dark(#ffffff, #3f2035);
+  --sunken: light-dark(#fbe3d8, #54304a);
+  --line: light-dark(#f4d8cb, #5d3852);
+  --control-line: light-dark(#a87c84, #ab7f98);
+  --ink: light-dark(#3d1a2e, #fff0e8);
+  --ink-soft: light-dark(#75505f, #e0bdc8);
 
-  --accent: light-dark(#4338b8, #b7b0ff);
-  --accent-soft: light-dark(#e6e4fb, #312b6b);
-  --on-accent-soft: light-dark(#2d248c, #dcd8ff);
+  --primary: light-dark(#d63c2b, #ff8468);
+  --primary-hover: light-dark(#bd2f20, #ff9a82);
+  --primary-edge: light-dark(#a32718, #c9553c);
+  --on-primary: light-dark(#ffffff, #2a1322);
 
-  --primary: var(--marigold);
-  --primary-hover: light-dark(#ffa600, #ffcb57);
-  --on-primary: var(--indigo);
+  --accent: light-dark(#a3264d, #ffa9bd);
+  --mine: light-dark(#8a2b55, #8f3a64);
 
-  --attention: light-dark(#ffe6ab, #4b3708);
-  --on-attention: light-dark(#4a3000, #ffdc8f);
-  --good: light-dark(#d5f1e4, #123f35);
-  --on-good: light-dark(#0a5239, #9eebcb);
-  --danger: light-dark(#b8263f, #ff8a9d);
-  --star: light-dark(#a86200, #ffb81c);
+  --attention: light-dark(#ffdd8a, #ffc95c);
+  --on-attention: #4a2a00;
+  --good: light-dark(#cdeec8, #225540);
+  --on-good: light-dark(#14522f, #c4f5d3);
+  --danger: light-dark(#b3203a, #ff9aa8);
+  --on-danger: light-dark(#ffffff, #2a1322);
+  --star: light-dark(#c26a00, #ffc145);
 
-  --radius-small: 10px;
-  --radius: 16px;
+  /* Service colours */
+  --tint-peach: light-dark(#ffd7b8, #7c4148);
+  --tint-sun: light-dark(#ffe6a3, #6d5023);
+  --tint-pink: light-dark(#ffd2da, #7b3350);
+  --tint-sky: light-dark(#cdebf8, #2d4e66);
+  --tint-leaf: light-dark(#d3efcb, #2c5540);
+  --tint-lilac: light-dark(#e5d9fb, #51407a);
 
+  /* The street */
+  --sky-top: light-dark(#ffc08a, #3a1a47);
+  --sky-low: light-dark(#ffe8cf, #8a3c5c);
+  --wall-1: light-dark(#ffe3b0, #6a4058);
+  --wall-2: light-dark(#e6d6fa, #59407a);
+  --wall-3: light-dark(#ffd0c2, #7a3c52);
+  --wall-4: light-dark(#c9e8f4, #3f4d74);
+  --wall-5: light-dark(#d2edc6, #3d5a5a);
+  --wall-6: light-dark(#ffc9d6, #743a63);
+  --ground: light-dark(#e79a6b, #4b2340);
+
+  --radius-small: 14px;
+  --radius: 24px;
+  --shadow: 0 10px 30px -12px light-dark(rgb(150 60 30 / 28%), rgb(0 0 0 / 55%));
+
+  --top-height: 5rem;
   --nav-height: 0px;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --top-height: 0px;
+    --nav-height: calc(4.25rem + env(safe-area-inset-bottom));
+  }
 }

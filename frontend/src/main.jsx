@@ -1,9 +1,11 @@
-import '@fontsource-variable/mona-sans/wdth.css'
+import '@fontsource-variable/baloo-2'
+import '@fontsource-variable/figtree'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
 import './styles/layout.css'
 import './styles/pages.css'
+import './styles/scenes.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

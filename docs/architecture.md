@@ -20,7 +20,7 @@ frontend/src
   components/      shared pieces
   state/           session, server data, the current conversation
   lib/             plain functions and the API client
-  styles/          tokens.css holds every colour and font
+  styles/          tokens.css holds every colour and font, then one file per page
 ```
 
 Outside services are passed into `bookings.js` rather than imported by it. Tests use that to run the
@@ -57,3 +57,20 @@ picked. Bookings from earlier versions still open, but can no longer send messag
 - **Live updates are private.** A socket needs a valid sign-in and only receives its own user's bookings.
 - **Webhooks must be signed by Meta** and come from the test number.
 - **Logs never contain** message text, addresses, phone numbers or tokens.
+
+## Look and feel
+
+RabbitaAI should feel like a friendly neighbourhood, not an office tool. `components/Street.jsx` draws the street of shops,
+which is sunny in the light theme and lit up at night in the dark one. `components/ServiceArt.jsx` draws each service, and
+`lib/services.js` picks the drawing and colour for one.
+
+There are four rabbits, all in `components/Logo.jsx`, and none of them has an eye:
+
+| Component | Drawing | Used for |
+| --- | --- | --- |
+| `LogoMark` | Head from the side | The main logo and the browser icon |
+| `Wordmark` | The R of the full name | Sign-in and the first visit |
+| `ChatRabbit` | Speech bubble | RabbitaAI talking |
+| `Runner` | Running | Searching, waiting and progress |
+
+Yellow means a question is waiting for the customer, or marks the best match. Red is for the main action.

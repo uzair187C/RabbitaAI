@@ -4,7 +4,7 @@
   "description": "Book local services by saying what you need.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fff3ec",
-  "theme_color": "#d63c2b",
+  "background_color": "#ffffff",
+  "theme_color": "#cf4700",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

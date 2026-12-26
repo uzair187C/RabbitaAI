@@ -3,18 +3,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  /* Baloo sits high on its line, so nudge it down to the middle of the mark. */
   font: 700 1.625rem/1 var(--font-display);
-}
-.logo-name {
-  padding-top: 0.2em;
 }
 .logo-mark {
   flex: none;
   fill: #ffffff;
 }
 .logo-mark-tile {
-  fill: #d63c2b;
+  fill: #cf4700;
 }
 .wordmark {
   display: inline-flex;
@@ -40,14 +36,12 @@
   border: 2px solid transparent;
   border-radius: 999px;
   background: none;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color 120ms,
-    border-color 120ms,
-    translate 80ms,
-    box-shadow 80ms;
+    border-color 120ms;
 }
 .button-small {
   min-height: 2.25rem;
@@ -66,11 +60,6 @@
 .button-primary {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 4px 0 var(--primary-edge);
-}
-.button-primary:active:not(:disabled) {
-  translate: 0 3px;
-  box-shadow: 0 1px 0 var(--primary-edge);
 }
 .button-primary:hover:not(:disabled) {
   background: var(--primary-hover);
@@ -81,7 +70,7 @@
 }
 .button-secondary:hover:not(:disabled) {
   border-color: var(--accent);
-  background: var(--tint-pink);
+  background: var(--sunken);
   color: var(--ink);
 }
 .button-quiet:hover:not(:disabled) {
@@ -163,7 +152,7 @@
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.875rem;
-  border: 2px solid var(--control-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-small);
   background: var(--surface);
 }
@@ -215,15 +204,16 @@
 .choice span {
   display: block;
   padding: 0.5rem 1.125rem;
-  border: 2px solid var(--control-line);
+  border: 1px solid var(--control-line);
   border-radius: 999px;
   background: var(--surface);
   cursor: pointer;
 }
 .choice input:checked + span {
   border-color: var(--accent);
-  background: var(--tint-pink);
-  font-weight: 700;
+  background: var(--sunken);
+  color: var(--accent);
+  font-weight: 600;
 }
 .choice input:focus-visible + span {
   outline: 3px solid var(--accent);
@@ -246,16 +236,16 @@
 }
 .tag-waiting,
 .tag-quiet {
-  background: var(--sunken);
-  color: var(--ink-soft);
+  background: var(--sunken-deep);
+  color: var(--ink);
 }
 .tag-good {
   background: var(--good);
   color: var(--on-good);
 }
-.tag-accent {
-  background: var(--tint-pink);
-  color: var(--ink);
+.tag-primary {
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .tag-attention {
   background: var(--attention);
@@ -280,6 +270,16 @@
 }
 .facts-open {
   color: var(--on-good);
+  font-weight: 600;
+}
+.facts-open::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
 }
 
 .bubble {
@@ -287,7 +287,7 @@
   max-width: min(34rem, 100%);
   padding: 0.625rem 1rem;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--sunken);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -300,7 +300,7 @@
   height: 3.25rem;
   border-radius: 18px;
 }
-.service-icon svg {
+.service-icon .service-art {
   width: 2.125rem;
 }
 .tint-peach {
@@ -328,8 +328,8 @@
   align-items: flex-end;
   gap: 0.25rem;
   padding: 0.5rem;
-  border: 2px solid var(--control-line);
-  border-radius: var(--radius);
+  border: 1px solid var(--control-line);
+  border-radius: 28px;
   background: var(--surface);
 }
 .composer-box:focus-within {
@@ -362,6 +362,33 @@
   opacity: 0.5;
 }
 
+/* Small choices in a row: the order of results, ideas for a message */
+.sorts,
+.starters {
+  display: flex;
+  gap: 0.5rem;
+}
+.sorts button,
+.starters button {
+  flex: none;
+  min-height: 2.375rem;
+  padding: 0 0.9375rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.sorts button:hover,
+.starters button:hover {
+  border-color: var(--accent);
+}
+.sorts [aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
 /* Dialog */
 .dialog {
   width: min(28rem, calc(100vw - 2rem));
@@ -372,7 +399,7 @@
   color: inherit;
 }
 .dialog::backdrop {
-  background: rgb(42 19 34 / 62%);
+  background: rgb(30 18 10 / 55%);
 }
 .dialog-body {
   display: grid;

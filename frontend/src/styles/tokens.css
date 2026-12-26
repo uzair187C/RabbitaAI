@@ -1,60 +1,54 @@
 /*
- * A warm neighbourhood: apricot sky and bright awnings by day, plum dusk and lit windows by night.
- * Tomato is the main action. Sun yellow is for a question waiting on the customer.
+ * Open white pages with one strong colour. To give the app another main colour, change the
+ * lines under "Main colour" and nothing else, then the same values in index.html, public/manifest.json
+ * and public/favicon.svg.
  */
 :root {
   color-scheme: light dark;
 
   --font-body: 'Figtree Variable', system-ui, sans-serif;
-  --font-display: 'Baloo 2 Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Gabarito Variable', 'Figtree Variable', system-ui, sans-serif;
 
   /* Each colour is a light value and a dark value. */
-  --bg: light-dark(#fff3ec, #2a1322);
-  --surface: light-dark(#ffffff, #3f2035);
-  --sunken: light-dark(#fbe3d8, #54304a);
-  --line: light-dark(#f4d8cb, #5d3852);
-  --control-line: light-dark(#a87c84, #ab7f98);
-  --ink: light-dark(#3d1a2e, #fff0e8);
-  --ink-soft: light-dark(#75505f, #e0bdc8);
 
-  --primary: light-dark(#d63c2b, #ff8468);
-  --primary-hover: light-dark(#bd2f20, #ff9a82);
-  --primary-edge: light-dark(#a32718, #c9553c);
-  --on-primary: light-dark(#ffffff, #2a1322);
+  /* Main colour */
+  --primary: light-dark(#cf4700, #ff8f52);
+  --primary-hover: light-dark(#b23c00, #ffa673);
+  --on-primary: light-dark(#ffffff, #2a1206);
+  --accent: light-dark(#b23c00, #ffac7d);
+  --mine: light-dark(#cf4700, #a8430f);
+  --sunken: light-dark(#fff3ea, #30231b);
+  --sunken-deep: light-dark(#fbdcc6, #4b3527);
+  --trail: light-dark(#f8c9a6, #5a3d2b);
+  --rabbit-light: #ff9447;
+  --rabbit-deep: #db4d00;
 
-  --accent: light-dark(#a3264d, #ffa9bd);
-  --mine: light-dark(#8a2b55, #8f3a64);
+  --bg: light-dark(#ffffff, #17110e);
+  --surface: light-dark(#ffffff, #211916);
+  --line: light-dark(#efe6df, #3b2f28);
+  --control-line: light-dark(#94827a, #8f7a6d);
+  --ink: light-dark(#271912, #fbf1ea);
+  --ink-soft: light-dark(#6b5b52, #c7b5a9);
 
-  --attention: light-dark(#ffdd8a, #ffc95c);
-  --on-attention: #4a2a00;
-  --good: light-dark(#cdeec8, #225540);
-  --on-good: light-dark(#14522f, #c4f5d3);
+  --attention: light-dark(#ffe6ab, #f3c863);
+  --on-attention: #422b00;
+  --good: light-dark(#e1f3e4, #1c3f2e);
+  --on-good: light-dark(#176038, #b4eecb);
   --danger: light-dark(#b3203a, #ff9aa8);
-  --on-danger: light-dark(#ffffff, #2a1322);
-  --star: light-dark(#c26a00, #ffc145);
+  --on-danger: light-dark(#ffffff, #2a1206);
+  --star: light-dark(#d07c00, #ffbe4d);
 
   /* Service colours */
-  --tint-peach: light-dark(#ffd7b8, #7c4148);
-  --tint-sun: light-dark(#ffe6a3, #6d5023);
-  --tint-pink: light-dark(#ffd2da, #7b3350);
-  --tint-sky: light-dark(#cdebf8, #2d4e66);
-  --tint-leaf: light-dark(#d3efcb, #2c5540);
-  --tint-lilac: light-dark(#e5d9fb, #51407a);
-
-  /* The street */
-  --sky-top: light-dark(#ffc08a, #3a1a47);
-  --sky-low: light-dark(#ffe8cf, #8a3c5c);
-  --wall-1: light-dark(#ffe3b0, #6a4058);
-  --wall-2: light-dark(#e6d6fa, #59407a);
-  --wall-3: light-dark(#ffd0c2, #7a3c52);
-  --wall-4: light-dark(#c9e8f4, #3f4d74);
-  --wall-5: light-dark(#d2edc6, #3d5a5a);
-  --wall-6: light-dark(#ffc9d6, #743a63);
-  --ground: light-dark(#e79a6b, #4b2340);
+  --tint-peach: light-dark(#fdeadd, #45301f);
+  --tint-sun: light-dark(#fbf1d0, #42391b);
+  --tint-pink: light-dark(#fce7e8, #472a2d);
+  --tint-sky: light-dark(#e4f0fa, #22384a);
+  --tint-leaf: light-dark(#e3f4e7, #213f30);
+  --tint-lilac: light-dark(#eeeafa, #352f4d);
 
   --radius-small: 14px;
-  --radius: 24px;
-  --shadow: 0 10px 30px -12px light-dark(rgb(150 60 30 / 28%), rgb(0 0 0 / 55%));
+  --radius: 22px;
+  --shadow: 0 18px 40px -20px light-dark(rgb(90 45 15 / 35%), rgb(0 0 0 / 70%));
 
   --top-height: 5rem;
   --nav-height: 0px;

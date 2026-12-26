@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 /*
  * The brand has four rabbits, each with its own job. None of them has an eye.
  *   LogoMark    the head from the side: the main logo
@@ -44,9 +46,21 @@ export const ChatRabbit = ({ className = '' }) => (
   </svg>
 )
 
-export const Runner = ({ className = '' }) => (
-  <svg className={`runner ${className}`} viewBox="2 3 61 49" aria-hidden="true">
-    <path d={BODY} />
-    <circle cx="14.5" cy="31.5" r="4.2" />
-  </svg>
-)
+/** `shaded` gives it some depth, for the few places where it is shown large. */
+export function Runner({ className = '', shaded = false }) {
+  const id = useId()
+  return (
+    <svg className={`runner ${shaded ? 'runner-shaded' : ''} ${className}`} viewBox="2 3 61 49" aria-hidden="true">
+      {shaded && (
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="38" y1="4" x2="26" y2="52">
+          <stop offset="0" stopColor="var(--rabbit-light)" />
+          <stop offset="1" stopColor="var(--rabbit-deep)" />
+        </linearGradient>
+      )}
+      <g fill={shaded ? `url(#${id})` : undefined}>
+        <path d={BODY} />
+        <circle cx="14.5" cy="31.5" r="4.2" />
+      </g>
+    </svg>
+  )
+}

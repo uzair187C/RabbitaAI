@@ -1,4 +1,4 @@
-import '@fontsource-variable/baloo-2'
+import '@fontsource-variable/gabarito'
 import '@fontsource-variable/figtree'
 import './styles/tokens.css'
 import './styles/base.css'

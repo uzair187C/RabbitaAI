@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/baloo-2": "^6.0.0",
     "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/gabarito": "^6.0.0",
     "@tanstack/react-query": "^5.108.10",
     "firebase": "^13.5.1",
     "lucide-react": "^1.96.0",

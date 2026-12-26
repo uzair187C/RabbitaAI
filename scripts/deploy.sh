@@ -44,17 +44,35 @@ node -e '
 ' "$work/service.json" >"$work/present"
 has() { grep -qx "$1" "$work/present"; }
 
+# Early versions of this public repository contained a password and a token. A server still using one has to get a new one.
+git log --all -p --no-color >"$work/history"
+node -e '
+  const fs = require("fs")
+  const history = fs.readFileSync(process.argv[2], "utf8")
+  const { env = [] } = JSON.parse(fs.readFileSync(process.argv[1])).spec.template.spec.containers[0]
+  const value = (name) => env.find((e) => e.name === name)?.value ?? ""
+  const password = value("MONGODB_URI").match(/^mongodb(?:\+srv)?:\/\/[^:@\/]+:(.*)@/)?.[1] ?? ""
+  const secrets = { MONGODB_URI: password, WHATSAPP_TOKEN: value("WHATSAPP_TOKEN") }
+  for (const [name, secret] of Object.entries(secrets)) if (secret && history.includes(secret)) console.log(name)
+' "$work/service.json" "$work/history" >"$work/leaked"
+rm "$work/history"
+leaked() { grep -qx "$1" "$work/leaked"; }
+
 declare -A answers=()
 # ask NAME "question": hidden while typing. Enter keeps the value the server has.
 ask() {
   local value hint=""
-  has "$1" && hint=" (Enter keeps the current one)"
+  if leaked "$1"; then
+    echo "The one on the server was published in this repository, so it has to be replaced."
+  elif has "$1"; then
+    hint=" (Enter keeps the current one)"
+  fi
   while true; do
     read -rsp "$2$hint: " value </dev/tty
     echo
     value=${value//[$'\r\n']/}
     if [ -n "$value" ]; then answers[$1]=$value && return; fi
-    if has "$1"; then return; fi
+    if has "$1" && ! leaked "$1"; then return; fi
     echo "This one is needed."
   done
 }

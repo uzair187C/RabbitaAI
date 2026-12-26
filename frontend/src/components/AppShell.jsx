@@ -1,6 +1,6 @@
-import { CalendarCheck, House, LogOut, SlidersHorizontal } from 'lucide-react'
+import { CalendarCheck, House, LogOut, MapPin, SlidersHorizontal } from 'lucide-react'
 import { useLayoutEffect } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { isOpen } from '../lib/bookings'
 import { useBookings, useProfile } from '../state/queries'
 import { useSession } from '../state/session'
@@ -26,9 +26,18 @@ export default function AppShell() {
         Skip to content
       </a>
       <header className="topbar">
-        <NavLink to="/" className="topbar-logo" aria-label="RabbitaAI, home">
-          <Logo />
-        </NavLink>
+        <div className="topbar-start">
+          <NavLink to="/" className="topbar-logo" aria-label="RabbitaAI, home">
+            <Logo />
+          </NavLink>
+          <Link to="/settings" className="topbar-area" title="Change your area">
+            <MapPin size={20} aria-hidden="true" />
+            <span>
+              <small>Your area</small>
+              <strong>{profile.preferences.defaultArea}</strong>
+            </span>
+          </Link>
+        </div>
         <nav aria-label="Main">
           <NavLink to="/" end>
             <House size={20} aria-hidden="true" />

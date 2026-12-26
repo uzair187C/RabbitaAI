@@ -125,9 +125,6 @@
   border-bottom-right-radius: 6px;
   background: var(--tint-leaf);
 }
-.message .chat-rabbit {
-  color: var(--accent);
-}
 .waiting {
   display: flex;
   align-items: center;
@@ -274,7 +271,7 @@
   color: var(--ink);
 }
 .steps .steps-reached::before {
-  background: var(--accent);
+  background: var(--primary);
 }
 .steps [aria-current] {
   font-weight: 700;

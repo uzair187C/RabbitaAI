@@ -84,7 +84,7 @@ export function ProviderOptions({ result }) {
           <li key={provider.placeId} className={provider.placeId === best ? 'option option-best' : 'option'}>
             <ServiceIcon service={result.service ?? provider.name} className="option-picture" />
             <div className="option-text">
-              {provider.placeId === best && providers.length > 1 && <span className="tag tag-attention">Best match</span>}
+              {provider.placeId === best && providers.length > 1 && <span className="tag tag-primary">Best match</span>}
               <h3>{provider.name}</h3>
               <ProviderFacts provider={provider} />
               {provider.reason && <p>{provider.reason}</p>}

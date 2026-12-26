@@ -14,16 +14,15 @@ function describe({ needsReply, status, providerName, originalRequest, scheduled
 /** The booking that matters most right now, on the home page. */
 export function LiveBooking({ booking }) {
   const { title, text, action } = describe(booking)
-  const tone = booking.needsReply ? 'live-asked' : booking.status === 'confirmed' ? 'live-confirmed' : ''
   return (
-    <section className={`live ${tone}`} aria-label="Your current booking">
+    <section className={booking.needsReply ? 'live live-asked' : 'live'} aria-label="Your current booking">
       <ServiceIcon service={booking.service} className="live-picture" />
       <div className="live-text">
         <h2>{title}</h2>
         <p>{text}</p>
       </div>
       <StatusSteps status={booking.status} />
-      <ButtonLink variant={booking.needsReply ? 'primary' : 'secondary'} to={`/bookings/${booking.requestId}`}>
+      <ButtonLink to={`/bookings/${booking.requestId}`}>
         {action}
         <ArrowRight size={18} aria-hidden="true" />
       </ButtonLink>

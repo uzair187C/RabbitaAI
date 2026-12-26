@@ -96,10 +96,6 @@
   border-radius: 28px;
   background: var(--sunken);
 }
-.live-confirmed {
-  background: var(--tint-leaf);
-  --sunken-deep: light-dark(#c3dfca, #37604b);
-}
 .live-picture {
   display: grid;
   place-items: center;
@@ -126,7 +122,7 @@
   color: inherit;
 }
 .live-asked .steps {
-  --accent: #8a4b00;
+  --primary: #8a4b00;
   --sunken-deep: rgb(66 43 0 / 16%);
 }
 .live-asked .button {

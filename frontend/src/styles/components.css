@@ -211,7 +211,7 @@
 }
 .choice input:checked + span {
   border-color: var(--accent);
-  background: var(--tint-leaf);
+  background: var(--sunken);
   color: var(--accent);
   font-weight: 600;
 }
@@ -234,15 +234,18 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.tag-waiting {
-  background: var(--tint-sky);
-}
+.tag-waiting,
 .tag-quiet {
   background: var(--sunken-deep);
+  color: var(--ink);
 }
 .tag-good {
   background: var(--good);
   color: var(--on-good);
+}
+.tag-primary {
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .tag-attention {
   background: var(--attention);

@@ -1,8 +1,7 @@
 /*
- * Open white pages and two strong colours, like a carrot. Orange is the rabbit and the one main
- * button on a page. Leaf green is everything else that needs colour: links, what is selected, the
- * person's own messages and progress. Panels stay neutral, and the service colours add the rest.
- * To change the main colour, also change index.html, public/manifest.json and public/favicon.svg.
+ * Open white pages with one strong colour. To give the app another main colour, change the
+ * lines under "Main colour" and nothing else, then the same values in index.html, public/manifest.json
+ * and public/favicon.svg.
  */
 :root {
   color-scheme: light dark;
@@ -16,21 +15,17 @@
   --primary: light-dark(#cf4700, #ff8f52);
   --primary-hover: light-dark(#b23c00, #ffa673);
   --on-primary: light-dark(#ffffff, #2a1206);
+  --accent: light-dark(#b23c00, #ffac7d);
+  --mine: light-dark(#cf4700, #a8430f);
+  --sunken: light-dark(#fff3ea, #30231b);
+  --sunken-deep: light-dark(#fbdcc6, #4b3527);
+  --trail: light-dark(#f8c9a6, #5a3d2b);
   --rabbit-light: #ff9447;
   --rabbit-deep: #db4d00;
 
-  /* Second colour */
-  --accent: light-dark(#14593f, #86d6ac);
-  --mine: light-dark(#14593f, #1f5c44);
-
-  /* Panels and pages */
-  --sunken: light-dark(#f5f4f1, #29221e);
-  --sunken-deep: light-dark(#e5e2dc, #453b35);
-  --trail: light-dark(#e4dfd7, #463b34);
-
   --bg: light-dark(#ffffff, #17110e);
   --surface: light-dark(#ffffff, #211916);
-  --line: light-dark(#ebe7e2, #3b2f28);
+  --line: light-dark(#efe6df, #3b2f28);
   --control-line: light-dark(#94827a, #8f7a6d);
   --ink: light-dark(#271912, #fbf1ea);
   --ink-soft: light-dark(#6b5b52, #c7b5a9);
@@ -50,14 +45,10 @@
   --tint-sky: light-dark(#e4f0fa, #22384a);
   --tint-leaf: light-dark(#e3f4e7, #213f30);
   --tint-lilac: light-dark(#eeeafa, #352f4d);
-  /* For a drawing on the tint of the same name */
-  --deep-sun: light-dark(#8a6100, #f3cf6b);
-  --deep-pink: light-dark(#a8344b, #ffa9b4);
-  --deep-leaf: light-dark(#14593f, #86d6ac);
 
   --radius-small: 14px;
   --radius: 22px;
-  --shadow: 0 18px 40px -20px light-dark(rgb(60 48 38 / 30%), rgb(0 0 0 / 70%));
+  --shadow: 0 18px 40px -20px light-dark(rgb(90 45 15 / 35%), rgb(0 0 0 / 70%));
 
   --top-height: 5rem;
   --nav-height: 0px;

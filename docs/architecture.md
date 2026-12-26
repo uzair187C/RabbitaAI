@@ -64,9 +64,8 @@ picked. Bookings from earlier versions still open, but can no longer send messag
 ## Look and feel
 
 RabbitaAI should feel open and welcoming, and pay attention to detail, without turning into a cartoon. Pages are white with
-two strong colours, both set at the top of `styles/tokens.css`. Carrot orange is for the rabbit, the one main button on a page
-and small alerts, and nothing else. Leaf green is for links, what is selected, the customer's own messages and progress. Each
-kind of service also has its own picture and pastel, picked in `lib/services.js` and shown by `components/ServiceArt.jsx`.
+one strong colour, carrot orange. The main colour is set in one block at the top of `styles/tokens.css`. Each kind of service
+also has its own picture and pastel, picked in `lib/services.js` and shown by `components/ServiceArt.jsx`.
 
 A phone, up to 48rem wide, gets its own arrangement and not a narrower copy of the wide one: text starts on the left, lists run
 from edge to edge, dialogs come up from the bottom, and a booking takes the whole screen with its details behind a button.
@@ -75,7 +74,7 @@ from edge to edge, dialogs come up from the bottom, and a booking takes the whol
 page, sign-in and empty pages. Working pages, such as results and bookings, keep to small pictures.
 
 The service pictures were made for RabbitaAI in Blender. A new one should match them: seen slightly from above, lit from the
-upper left, in its own colours rather than orange, with a soft shadow on a transparent background.
+upper left, with one carrot orange part and a soft shadow on a transparent background.
 
 There are four rabbits, all in `components/Logo.jsx`, and none of them has an eye:
 
@@ -86,4 +85,4 @@ There are four rabbits, all in `components/Logo.jsx`, and none of them has an ey
 | `ChatRabbit` | Speech bubble | RabbitaAI talking |
 | `Runner` | Running | Searching, waiting and progress |
 
-Yellow means a question is waiting for the customer. It also marks the best match. Green is for good news.
+Yellow means a question is waiting for the customer. Orange is for the main action and the best match. Green is for good news.

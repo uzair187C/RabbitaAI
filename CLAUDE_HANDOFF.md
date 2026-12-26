@@ -8,8 +8,8 @@
 | **Tagline** | You type it. We handle it. |
 | **Repo folder** | `D:\RabbitaAI` |
 | **Firebase project** | `rabbita-ai` |
-| **MongoDB cluster** | `rabbita-cluster.ebazxfv.mongodb.net` |
-| **DB user** | `rabbitaxai` |
+| **MongoDB cluster** | `<cluster-host>` |
+| **DB user** | `<db-user>` |
 | **Database name** | `serveai` (in connection string) |
 | **Hackathon deadline** | Submit June 10, 2026 |
 
@@ -85,7 +85,7 @@ Old terminal showed `ServeAI backend listening` — that was **before** auth rou
 
 **Terminal error (reproduced multiple restarts):**
 ```
-MongoDB connection failed: querySrv ECONNREFUSED _mongodb._tcp.rabbita-cluster.ebazxfv.mongodb.net
+MongoDB connection failed: querySrv ECONNREFUSED _mongodb._tcp.<cluster-host>
 ```
 
 Until this is fixed, auth returns **503 Database not connected**.
@@ -96,7 +96,7 @@ User checked Atlas → **Network Access → IP Access List**:
 
 | IP | Status | Notes |
 |----|--------|-------|
-| `14.1.105.173/32` | Active | Auto Setup — “includes your current IP” |
+| `<your-ip>/32` | Active | Auto Setup — “includes your current IP” |
 
 **What this means:** MongoDB only accepts connections from that one public IP. If the laptop’s IP changes (different Wi‑Fi, hotspot, router refresh), Atlas blocks the connection. Hackathon plan recommends **`0.0.0.0/0`** for dev so IP changes don’t break the build.
 
@@ -122,8 +122,8 @@ So: **fix IP list anyway**, but if `0.0.0.0/0` is active and error is still `que
 Full Atlas checklist:
 
 1. Cluster is **not paused**
-2. **Network Access** → keep `14.1.105.173/32` **or** add `0.0.0.0/0` (prefer both for dev)
-3. **Database Access** user `rabbitaxai` / password in `.env` (`Rabbita%40786`)
+2. **Network Access** → keep `<your-ip>/32` **or** add `0.0.0.0/0` (prefer both for dev)
+3. **Database Access** user `<db-user>` / password in `.env`
 4. Atlas → Connect → Drivers → paste fresh `MONGODB_URI` if needed
 5. Windows: VPN off, `ipconfig /flushdns`, retry `node index.js`
 
@@ -248,7 +248,7 @@ Test sign-in → MongoDB Atlas → Browse Collections → `serveai` → `users` 
 
 ## Message to paste for Claude (short)
 
-> RabbitaAI hackathon app at `D:\RabbitaAI`. Days 1–3 coded (Express + React, Firebase auth, profile setup). **Blocker:** MongoDB `querySrv ECONNREFUSED`; Atlas IP list only has `14.1.105.173/32` — user adding `0.0.0.0/0`. Frontend must use Vite’s printed port (5175 not 5173). Backend :8080 works without DB. Day 4 maps service added; needs Maps API key. Full detail in `CLAUDE_HANDOFF.md`.
+> RabbitaAI hackathon app at `D:\RabbitaAI`. Days 1–3 coded (Express + React, Firebase auth, profile setup). **Blocker:** MongoDB `querySrv ECONNREFUSED`; Atlas IP list only has `<your-ip>/32` — user adding `0.0.0.0/0`. Frontend must use Vite’s printed port (5175 not 5173). Backend :8080 works without DB. Day 4 maps service added; needs Maps API key. Full detail in `CLAUDE_HANDOFF.md`.
 
 ---
 

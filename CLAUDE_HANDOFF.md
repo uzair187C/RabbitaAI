@@ -397,9 +397,9 @@ I have completed the requested changes for the sandbox testing setup.
 Here is a summary of what was done:
 1. **Updated `requests.js`**: Modified the `POST /:requestId/book` endpoint in `backend/routes/requests.js` to prioritize `process.env.DEMO_PROVIDER_PHONE` if it exists, falling back to the selected provider's phone number otherwise.
 2. **Checked `whatsappService.js`**: Verified that `sendWhatsAppMessage` correctly formats the `to` number. It uses a `normalizePhoneDigits` helper that strips all non-digit characters from the input and then automatically prefixes it with `whatsapp:+` when creating the message, which matches exactly what is needed for the Twilio API.
-3. **Updated `.env`**: Added `DEMO_PROVIDER_PHONE=whatsapp:+923294284947` to your `backend/.env` file so that your demo sandbox number will be picked up properly.
+3. **Updated `.env`**: Added `DEMO_PROVIDER_PHONE=whatsapp:<test-number>` to your `backend/.env` file so that your demo sandbox number will be picked up properly.
 
-You should now be able to test the booking flow, and the WhatsApp message will be correctly routed to `+923294284947`. Let me know if you need any further adjustments!
+You should now be able to test the booking flow, and the WhatsApp message will be correctly routed to `<test-number>`. Let me know if you need any further adjustments!
 
 
 
@@ -656,7 +656,7 @@ Edited .env
 Edited .env
 Viewed .env:9-17
 Edited .env
-Ran command: `(Get-Content backend\.env) -replace '^TWILIO_ACCOUNT_SID=.*', 'WHATSAPP_TOKEN=EAAh5UT4mjFwBRqFvNQ5v1S7EaiZAObz3IEOvMZAKIdq4dCMifVhRoJn57ULOwZCi8wG6KZBE4fN42qmqnNMA8gKyuvbaG2hsQ8Ha4v5ZBsZCi02txnqDLY8oe0trm8MnrImtpk6Iuy5Q1yxd7pZCHyepC2ZC1Epw7KLaCeWMtR2Ijr4LH725f4tIyHKXjqVQEAib1KxRJ8p4M0Xr7VeGTeof0IVWfBvAVi7eD0y0Tz7nJayIIHlQDg1eGZAybJgzqlo2ZB6isYYUsvTTLqjeWPmptq' -replace '^TWILIO_AUTH_TOKEN=.*', 'WHATSAPP_PHONE_ID=1061509307053264' -replace '^TWILIO_WHATSAPP_FROM=.*', 'WHATSAPP_VERIFY_TOKEN=rabbita_verify_token' -replace '^DEMO_PROVIDER_PHONE=.*', 'TEST_PROVIDER_PHONE=+15556327001' | Set-Content backend\.env`
+Ran command: `(Get-Content backend\.env) -replace '^TWILIO_ACCOUNT_SID=.*', 'WHATSAPP_TOKEN=<whatsapp-token>' -replace '^TWILIO_AUTH_TOKEN=.*', 'WHATSAPP_PHONE_ID=<phone-id>' -replace '^TWILIO_WHATSAPP_FROM=.*', 'WHATSAPP_VERIFY_TOKEN=<verify-token>' -replace '^DEMO_PROVIDER_PHONE=.*', 'TEST_PROVIDER_PHONE=+15556327001' | Set-Content backend\.env`
 Viewed .env:9-17
 Ran command: `npm uninstall twilio`
 
@@ -685,7 +685,7 @@ Here's everything that was updated:
    - Removed all `TWILIO_` occurrences and updated both `backend/.env` and `env.yaml` with the correct IDs and tokens you provided:
      - `WHATSAPP_TOKEN`
      - `WHATSAPP_PHONE_ID`
-     - `WHATSAPP_VERIFY_TOKEN` (set to `rabbita_verify_token`)
+     - `WHATSAPP_VERIFY_TOKEN` (set to `<verify-token>`)
      - `TEST_PROVIDER_PHONE`
 
 5. **NPM Cleanup**:
@@ -694,7 +694,7 @@ Here's everything that was updated:
 ### Action Item Required for Webhook:
 Once your Google Cloud Run deployment finishes, you must go to the **Meta Developer Console** → **WhatsApp** → **Configuration** and register your webhook parameters as follows:
 - **Callback URL:** `https://rabbita-backend-491138345859.us-central1.run.app/webhook/whatsapp`
-- **Verify Token:** `rabbita_verify_token`
+- **Verify Token:** `<verify-token>`
 
 Also, ensure you subscribe to the **`messages`** webhook field. Let me know if you want to deploy now or run any local tests!
 
@@ -878,7 +878,7 @@ I have addressed all the UI and AI logic issues you mentioned. Here is what I ju
 ### 📱 Why your WhatsApp didn't receive a message:
 By design, the WhatsApp system in RabbitaAI **does not message the user**; it messages the **Provider / Business** to ask if they are available to fulfill the request. 
 
-Right now, your backend `.env` file has `DEMO_MODE=true` and `TEST_PROVIDER_PHONE=+923294284947`. This means that when you complete a booking test, the backend is firing the WhatsApp message to `+923294284947`, acting as the "dummy provider". 
+Right now, your backend `.env` file has `DEMO_MODE=true` and `TEST_PROVIDER_PHONE=<test-number>`. This means that when you complete a booking test, the backend is firing the WhatsApp message to `<test-number>`, acting as the "dummy provider". 
 
 If you want to receive the provider ping on your *own* phone to test it:
 1. You need to change `TEST_PROVIDER_PHONE` in your `.env` to your own phone number.
@@ -912,7 +912,7 @@ Ran command: `gcloud run deploy rabbita-backend --source . --region us-central1 
 
 ---
 
-**Test it now** — go to [https://rabbita-ai.web.app](https://rabbita-ai.web.app), search for something, click **Book via WhatsApp**, and `+923294284947` should receive the booking message within seconds.
+**Test it now** — go to [https://rabbita-ai.web.app](https://rabbita-ai.web.app), search for something, click **Book via WhatsApp**, and `<test-number>` should receive the booking message within seconds.
 
 > ⚠️ **Reminder:** Meta's temporary tokens expire every 24 hours. Run `node test-whatsapp.js` whenever booking stops working again — if you see `401`, just grab a fresh token from Meta Developers → WhatsApp → API Setup and update both `.env` and `env.yaml`, then redeploy.
 

@@ -8,14 +8,24 @@ const AFTER = { returnDocument: 'after' };
 const WIDEST_SEARCH_KM = 30;
 
 const newRequestId = () => `REQ-${randomInt(10_000_000, 100_000_000)}`;
-const outbound = (message, sentBy) => ({ direction: 'outbound', message, sentBy, timestamp: new Date() });
+const outbound = (message, sentBy, externalId) => ({
+  direction: 'outbound',
+  message,
+  sentBy,
+  externalId,
+  timestamp: new Date(),
+});
 
-const openingMessage = (booking) =>
+const openingMessage = (booking, { preferences }) =>
   [
     `Hello, I'm booking on behalf of a customer through RabbitaAI.`,
     `They need: ${booking.context || booking.originalRequest}`,
+    preferences.timing?.length && `Times that usually suit them: ${preferences.timing.join(', ').toLowerCase()}.`,
+    preferences.priceRange === 'budget' && `They want to keep the cost low, so please mention your price.`,
     `Are you available?`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
 const customerDetails = (user) =>
   [
@@ -23,7 +33,19 @@ const customerDetails = (user) =>
     `Name: ${user.name}`,
     `Phone: ${user.phone}`,
     `Address: ${user.preferences.exactAddress}`,
-  ].join('\n');
+    user.bio && `Good to know: ${user.bio}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+/** Says so when the search had to go past what the customer asked for in settings, or returns null. */
+function explainStretch(providers, { radiusKm, minRating }) {
+  const farther = providers.some((p) => p.distanceKm > radiusKm);
+  const lower = providers.some((p) => p.rating !== null && p.rating < minRating);
+  if (!farther && !lower) return null;
+  const wanted = [farther && `within ${radiusKm} km`, lower && `rated ${minRating.toFixed(1)} or higher`].filter(Boolean);
+  return `Too little turned up ${wanted.join(' and ')}, so this goes a bit beyond your settings.`;
+}
 
 export function createBookingService({ agent, places, messenger, realtime }) {
   const publish = (booking) => {
@@ -51,25 +73,26 @@ export function createBookingService({ agent, places, messenger, realtime }) {
     if (booking.messagingMode !== messenger.mode) {
       throw conflict('This booking was made with an earlier setup and can no longer send messages.');
     }
-    await messenger.send(booking, text);
+    const externalId = await messenger.send(booking, text);
     const updated = await Booking.findOneAndUpdate(
       { _id: booking._id },
-      { $push: { conversation: outbound(text, sentBy) }, $set: changes },
+      { $push: { conversation: outbound(text, sentBy, externalId) }, $set: changes },
       AFTER,
     );
     messenger.resume(updated);
     return updated;
   }
 
-  /** Looks close by first, then wider and a little less picky if nothing turns up. */
-  async function findProviders(queries, origin, { radiusKm, minRating }) {
+  /** Keeps to the customer's settings first. If nothing turns up it looks further, and only then lowers the rating. */
+  async function findProviders(queries, origin, { radiusKm, minRating, priceRange }) {
+    const wider = Math.max(radiusKm, WIDEST_SEARCH_KM);
     const attempts = [
       { radiusKm, minRating },
-      { radiusKm: Math.max(radiusKm * 2, 10), minRating: Math.max(minRating - 0.5, 1) },
-      { radiusKm: Math.max(radiusKm * 2, WIDEST_SEARCH_KM), minRating: Math.max(minRating - 1, 1) },
+      { radiusKm: wider, minRating },
+      { radiusKm: wider, minRating: Math.max(minRating - 1, 1) },
     ];
     for (const attempt of attempts) {
-      const found = await places.search(queries, origin, attempt);
+      const found = await places.search(queries, origin, { ...attempt, priceRange });
       if (found.length) return found;
     }
     return [];
@@ -101,10 +124,10 @@ export function createBookingService({ agent, places, messenger, realtime }) {
       const intent = await agent.understand({ message, history, user });
       if (intent.action === 'reply') return { type: 'reply', text: intent.reply };
 
-      const { defaultLat: lat, defaultLng: lng, radiusKm, minRating } = user.preferences;
+      const { defaultLat: lat, defaultLng: lng } = user.preferences;
       let found;
       try {
-        found = await findProviders(intent.queries, location ?? { lat, lng }, { radiusKm, minRating });
+        found = await findProviders(intent.queries, location ?? { lat, lng }, user.preferences);
       } catch (err) {
         logger.error('Places search unavailable', { err });
         throw unavailable('We could not search for businesses just now. Try again in a moment.');
@@ -133,6 +156,7 @@ export function createBookingService({ agent, places, messenger, realtime }) {
         text: intent.reply || `Here is who I found for "${service}".`,
         requestId: booking.requestId,
         service,
+        note: explainStretch(providers, user.preferences),
         source: places.kind,
         messagingMode: messenger.mode,
         providers: providers.map(serializeProvider),
@@ -152,7 +176,7 @@ export function createBookingService({ agent, places, messenger, realtime }) {
     },
 
     async book(uid, requestId, placeId) {
-      const booking = await findOwned(uid, requestId);
+      const [booking, user] = await Promise.all([findOwned(uid, requestId), findUser(uid)]);
       const provider = booking.providers.find((p) => p.placeId === placeId);
       if (!provider) throw notFound('That business is not one of the options for this request.');
 
@@ -165,7 +189,7 @@ export function createBookingService({ agent, places, messenger, realtime }) {
       if (!claimed) throw conflict('You have already booked from this search.');
 
       try {
-        return publish(await sendAndRecord(claimed, openingMessage(claimed), 'ai'));
+        return publish(await sendAndRecord(claimed, openingMessage(claimed, user), 'ai'));
       } catch (err) {
         await Booking.updateOne(
           { _id: booking._id, status: 'pending' },
@@ -223,11 +247,22 @@ export function createBookingService({ agent, places, messenger, realtime }) {
       return publish(completed);
     },
 
-    /** Finds the open test booking a WhatsApp message belongs to: by its tag, else the latest one. */
-    async findForReply(taggedId) {
+    /** Finds the open test booking a WhatsApp message belongs to: by its tag, the message it answers, or else the latest. */
+    async findForReply({ taggedId, answersId }) {
       const open = { status: { $in: ACTIVE }, messagingMode: 'test' };
       if (taggedId) return Booking.findOne({ ...open, requestId: taggedId });
+      if (answersId) return Booking.findOne({ ...open, 'conversation.externalId': answersId });
       return Booking.findOne(open).sort({ updatedAt: -1 });
+    },
+
+    /** WhatsApp accepts some messages first and reports later that they did not arrive. */
+    async deliveryFailed(externalId, explanation) {
+      const updated = await Booking.findOneAndUpdate(
+        { 'conversation.externalId': externalId, status: { $in: ACTIVE } },
+        { $set: { requiresUserInput: true, userPrompt: `Our last message did not arrive. ${explanation}` } },
+        AFTER,
+      );
+      if (updated) publish(updated);
     },
 
     async receive({ requestId, text, externalId, timestamp = new Date() }) {

@@ -48,6 +48,7 @@ function createFakeMessenger(mode) {
     async send(booking, text) {
       if (messenger.failWith) throw messenger.failWith;
       messenger.sent.push({ requestId: booking.requestId, text });
+      return `sent-${booking.requestId}`;
     },
   };
   return messenger;

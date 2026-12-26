@@ -21,6 +21,14 @@ const FIELDS = [
   .map((field) => `places.${field}`)
   .join(',');
 
+const PRICE_LEVELS = {
+  PRICE_LEVEL_INEXPENSIVE: 'low',
+  PRICE_LEVEL_MODERATE: 'medium',
+  PRICE_LEVEL_EXPENSIVE: 'high',
+  PRICE_LEVEL_VERY_EXPENSIVE: 'high',
+};
+const PRICE_FOR = { budget: 'low', mid: 'medium', premium: 'high' };
+
 function toProvider(place, origin) {
   const { latitude, longitude } = place.location;
   return {
@@ -31,7 +39,7 @@ function toProvider(place, origin) {
     ratingCount: place.userRatingCount ?? 0,
     distanceKm: Number(distanceInKm(origin, { lat: latitude, lng: longitude }).toFixed(1)),
     isOpen: place.regularOpeningHours?.openNow ?? null,
-    priceLevel: place.priceLevel ?? null,
+    priceLevel: PRICE_LEVELS[place.priceLevel] ?? null,
     summary: place.editorialSummary?.text ?? null,
     reviews: (place.reviews ?? []).slice(0, 3).map((r) => ({
       rating: r.rating,
@@ -41,8 +49,13 @@ function toProvider(place, origin) {
 }
 
 // Rating matters most, then how many people agree, then a small penalty for distance.
-// Places nobody has rated yet sit in the middle rather than at the bottom.
-const score = (p) => (p.rating ?? 2.5) * 20 + Math.log1p(p.ratingCount) - p.distanceKm * 0.5;
+// Places nobody has rated yet sit in the middle rather than at the bottom. Matching the budget is worth
+// half a star. Google knows prices for places to eat, but hardly ever for services.
+const score = (p, priceRange) =>
+  (p.rating ?? 2.5) * 20 +
+  Math.log1p(p.ratingCount) -
+  p.distanceKm * 0.5 +
+  (p.priceLevel && p.priceLevel === PRICE_FOR[priceRange] ? 10 : 0);
 
 export function createGooglePlaces(key, fetchFn = fetch) {
   async function searchText(query, { lat, lng }, radiusKm) {
@@ -75,7 +88,7 @@ export function createGooglePlaces(key, fetchFn = fetch) {
   return {
     kind: 'google',
 
-    async search(queries, origin, { radiusKm, minRating }) {
+    async search(queries, origin, { radiusKm, minRating, priceRange }) {
       const settled = await Promise.allSettled(queries.map((q) => searchText(q, origin, radiusKm)));
       const succeeded = settled.filter((r) => r.status === 'fulfilled');
       for (const { reason } of settled.filter((r) => r.status === 'rejected')) {
@@ -92,7 +105,7 @@ export function createGooglePlaces(key, fetchFn = fetch) {
         .map((p) => toProvider(p, origin))
         // Google treats the radius as a preference, so distant matches have to be removed here.
         .filter((p) => p.distanceKm <= radiusKm && (p.rating === null || p.rating >= minRating))
-        .sort((a, b) => score(b) - score(a))
+        .sort((a, b) => score(b, priceRange) - score(a, priceRange))
         .slice(0, MAX_RESULTS);
     },
 

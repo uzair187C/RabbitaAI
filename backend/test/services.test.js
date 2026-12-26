@@ -59,13 +59,39 @@ test('drops places that are too far, closed for good or rated too low', async ()
   assert.deepEqual(found.map((p) => p.placeId), ['near', 'unrated']);
 });
 
+test('puts places that match the budget first', async () => {
+  const places = createGooglePlaces('key', async () =>
+    Response.json({
+      places: [
+        place('dear', 31.01, { rating: 4.6, priceLevel: 'PRICE_LEVEL_EXPENSIVE' }),
+        place('cheap', 31.01, { priceLevel: 'PRICE_LEVEL_INEXPENSIVE' }),
+      ],
+    }),
+  );
+  const order = async (priceRange) =>
+    (await places.search(['a'], { lat: 31, lng: 74 }, { radiusKm: 5, minRating: 4, priceRange })).map((p) => p.placeId);
+  assert.deepEqual(await order('budget'), ['cheap', 'dear']);
+  assert.deepEqual(await order('premium'), ['dear', 'cheap']);
+});
+
 test('WhatsApp test mode writes only to the test number', async () => {
   let body;
   const messenger = createWhatsAppTestMessenger({ TEST_PROVIDER_PHONE: '+92 300 0000000' }, async (_url, init) => {
     body = JSON.parse(init.body);
     return Response.json({});
   });
-  await messenger.send({ requestId: 'REQ-12345678', selectedProvider: { phone: '+1 555 000 1111' } }, 'Hello');
+  await messenger.send({ requestId: 'REQ-12345678', selectedProvider: { name: 'Cool Air', phone: '+1 555 000 1111' } }, 'Hello');
   assert.equal(body.to, '923000000000');
-  assert.equal(body.text.body, '[REQ-12345678] Hello');
+  assert.equal(body.text.body, '[REQ-12345678] To Cool Air:\nHello');
+});
+
+test('explains the WhatsApp problems that a missing setup step causes', async () => {
+  const refuseWith = (code) =>
+    createWhatsAppTestMessenger({}, async () => Response.json({ error: { code } }, { status: 400 })).send(
+      { requestId: 'REQ-1', selectedProvider: { name: 'Cool Air' } },
+      'Hello',
+    );
+  await assert.rejects(refuseWith(190), /WHATSAPP_TOKEN/);
+  await assert.rejects(refuseWith(131030), /recipient list/);
+  await assert.rejects(refuseWith(1), /Try again/);
 });

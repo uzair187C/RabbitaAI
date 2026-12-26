@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import express, { Router } from 'express';
 import { logger } from '../lib/logger.js';
-import { digitsOnly } from '../services/messaging/whatsapp.js';
+import { describeWhatsAppProblem, digitsOnly } from '../services/messaging/whatsapp.js';
 
 const TAG = /\[(REQ-\d{5,8})\]\s*/i;
 
@@ -34,15 +34,23 @@ export function createWebhookRouter({ config, bookings }) {
     }
 
     const payload = JSON.parse(body.toString('utf8'));
-    const messages = (payload.entry ?? [])
-      .flatMap((entry) => entry.changes ?? [])
-      .flatMap((change) => change.value?.messages ?? []);
+    const updates = (payload.entry ?? []).flatMap((entry) => entry.changes ?? []).map((change) => change.value ?? {});
 
-    for (const message of messages) {
+    for (const { id, status, errors } of updates.flatMap((update) => update.statuses ?? [])) {
+      if (status !== 'failed') continue;
+      const code = errors?.[0]?.code;
+      logger.warn('WhatsApp did not deliver a message', { code });
+      await bookings.deliveryFailed(id, describeWhatsAppProblem(code));
+    }
+
+    for (const message of updates.flatMap((update) => update.messages ?? [])) {
       const text = message.text?.body;
       if (!text || digitsOnly(message.from) !== testPhone) continue;
 
-      const booking = await bookings.findForReply(text.match(TAG)?.[1].toUpperCase());
+      const booking = await bookings.findForReply({
+        taggedId: text.match(TAG)?.[1].toUpperCase(),
+        answersId: message.context?.id, // Set when the person swiped a message to answer it.
+      });
       if (!booking) continue;
       await bookings.receive({
         requestId: booking.requestId,

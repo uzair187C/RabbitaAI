@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { createOfflineAgent } from '../src/services/agent/offline.js';
 import { Booking } from '../src/models/Booking.js';
-import { startApp } from './helpers.js';
+import { createSamplePlaces } from '../src/services/places/sample.js';
+import { PROFILE, startApp } from './helpers.js';
 
 // Tests replace single methods here; anything not replaced uses the offline agent.
 const agent = {};
@@ -14,12 +15,20 @@ const replaceable = Object.fromEntries(
   ]),
 );
 
+// Sample businesses, optionally moved out of reach.
+const searchArea = {
+  nothingWithin: 0,
+  search: (queries, origin, limits) =>
+    limits.radiusKm <= searchArea.nothingWithin ? [] : createSamplePlaces().search(queries, origin, limits),
+};
+
 let app;
 before(async () => {
-  app = await startApp({ agent: replaceable });
+  app = await startApp({ agent: replaceable, places: searchArea });
 });
 beforeEach(async () => {
   for (const key of Object.keys(agent)) delete agent[key];
+  searchArea.nothingWithin = 0;
   await app.reset();
   await app.addUser('ayesha');
   await app.addUser('bilal');
@@ -92,6 +101,31 @@ test('a failed first message leaves nothing booked, and can be retried', async (
   assert.deepEqual((await app.as('ayesha').get('/api/requests')).body, []);
   app.messenger.failWith = null;
   await book().expect(200);
+});
+
+const saveSettings = (preferences, bio, uid) =>
+  app.as(uid).put('/api/me', { ...PROFILE, bio, preferences: { ...PROFILE.preferences, ...preferences } }).expect(200);
+
+test('settings reach the business: times and budget at first, good to know with the address', async () => {
+  await saveSettings({ timing: ['Evening', 'Late night'], priceRange: 'budget' }, 'Use the back gate', 'bilal');
+  const requestId = await app.makeBooking('bilal');
+  assert.match(app.messenger.sent[0].text, /suit them: evening, late night\.\n.*mention your price/);
+  assert.doesNotMatch(app.messenger.sent[0].text, /back gate/);
+  await reply(requestId, 'You are booked in.');
+  assert.match(app.messenger.sent.at(-1).text, /Good to know: Use the back gate/);
+});
+
+test('keeps to the distance and rating in settings, and says when it could not', async () => {
+  const search = async () => (await app.as('bilal').post('/api/requests', { message: 'plumber' }).expect(200)).body;
+  await saveSettings({ radiusKm: 2, minRating: 4.5 }, '', 'bilal');
+  const within = await search();
+  assert.equal(within.note, null);
+  assert.ok(within.providers.every((p) => p.distanceKm <= 2 && (p.rating === null || p.rating >= 4.5)));
+
+  searchArea.nothingWithin = 5;
+  const beyond = await search();
+  assert.match(beyond.note, /within 2 km/);
+  assert.doesNotMatch(beyond.note, /rated/);
 });
 
 test('handles a repeated message once', async () => {

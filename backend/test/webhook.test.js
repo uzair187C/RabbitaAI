@@ -24,9 +24,12 @@ beforeEach(async () => {
 });
 after(() => app.stop());
 
-function deliver(text, { from = '923000000000', id = 'wamid.1', signature } = {}) {
-  const messages = [{ id, from, timestamp: '1790000000', text: { body: text } }];
-  const body = JSON.stringify({ entry: [{ changes: [{ value: { messages } }] }] });
+function deliver(text, { from = '923000000000', id = 'wamid.1', answers, signature } = {}) {
+  const context = answers && { id: answers };
+  return post({ messages: [{ id, from, context, timestamp: '1790000000', text: { body: text } }] }, signature);
+}
+function post(value, signature) {
+  const body = JSON.stringify({ entry: [{ changes: [{ value }] }] });
   return request(app.server)
     .post('/webhook/whatsapp')
     .set('Content-Type', 'application/json')
@@ -53,6 +56,23 @@ test('ignores a signed message from any other number', async () => {
   const requestId = await app.makeBooking('ayesha');
   await deliver(`[${requestId}] What time?`, { from: '15550001111' }).expect(200);
   assert.equal((await messagesFromProvider(requestId)).length, 0);
+});
+
+test('a swiped reply goes to the booking it answers, not the latest one', async () => {
+  const first = await app.makeBooking('ayesha');
+  const second = await app.makeBooking('ayesha');
+  await deliver('Yes, what time?', { answers: `sent-${first}` }).expect(200);
+  assert.equal((await messagesFromProvider(first)).length, 1);
+  assert.equal((await messagesFromProvider(second)).length, 0);
+});
+
+test('tells the customer when WhatsApp reports that a message did not arrive', async () => {
+  const requestId = await app.makeBooking('ayesha');
+  await post({ statuses: [{ id: `sent-${requestId}`, status: 'delivered' }] }).expect(200);
+  const question = async () => (await app.as('ayesha').get(`/api/requests/${requestId}`)).body.question;
+  assert.equal(await question(), null);
+  await post({ statuses: [{ id: `sent-${requestId}`, status: 'failed', errors: [{ code: 131047 }] }] }).expect(200);
+  assert.match(await question(), /did not arrive.*24 hours/);
 });
 
 test('answers the setup check only with the right token', async () => {

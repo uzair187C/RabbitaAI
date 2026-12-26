@@ -18,6 +18,7 @@ const messageSchema = new mongoose.Schema({
   message: { type: String, required: true },
   // 'user' marks something the customer asked us to say; 'ai' and 'system' are ours.
   sentBy: { type: String, enum: ['ai', 'user', 'system', 'provider'], default: 'ai' },
+  // The id WhatsApp or the simulation gave the message.
   externalId: String,
   timestamp: { type: Date, default: Date.now },
 });
@@ -30,6 +31,7 @@ const providerFields = {
   ratingCount: Number,
   distanceKm: Number,
   isOpen: Boolean,
+  priceLevel: String,
   reason: String,
 };
 
@@ -74,6 +76,7 @@ export function serializeProvider(p) {
     ratingCount: p.ratingCount ?? 0,
     distanceKm: p.distanceKm ?? null,
     isOpen: p.isOpen ?? null,
+    priceLevel: p.priceLevel ?? null,
     reason: p.reason ?? '',
   };
 }

@@ -30,7 +30,7 @@
   height: 4rem;
 }
 .booking-row .service-icon .service-art {
-  width: 2.75rem;
+  width: 3.5rem;
 }
 .booking-row-asked .service-icon {
   background: rgb(255 255 255 / 55%);
@@ -83,7 +83,7 @@
     height: 3.25rem;
   }
   .booking-row .service-icon .service-art {
-    width: 2.25rem;
+    width: 2.75rem;
   }
   .booking-row-main {
     grid-column: 2 / -1;

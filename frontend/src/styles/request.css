@@ -122,7 +122,7 @@
   border-radius: 16px;
 }
 .option-picture .service-art {
-  width: 4.5rem;
+  width: 6.75rem;
 }
 .option-text {
   display: grid;
@@ -238,7 +238,7 @@
     height: 4.5rem;
   }
   .option-picture .service-art {
-    width: 2.875rem;
+    width: 3.75rem;
   }
   .option > .button {
     grid-column: 1 / -1;

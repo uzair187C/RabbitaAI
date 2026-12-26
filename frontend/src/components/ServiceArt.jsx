@@ -16,7 +16,7 @@ const PICTURES = { barber, car, cleaning, cooling, electrical, food, groceries, 
 
 /** Decorative only: the service is always named in text beside it. */
 export const ServiceArt = ({ picture, className = '' }) => (
-  <img className={`service-art ${className}`} src={PICTURES[picture]} width="256" height="256" alt="" />
+  <img className={`service-art ${className}`} src={PICTURES[picture]} width="400" height="400" alt="" />
 )
 
 /** The picture on its service colour. It fills whatever size its class gives it. */

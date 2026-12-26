@@ -4,10 +4,11 @@ import { BookingGroup } from '../components/BookingGroup'
 import { Button } from '../components/Button'
 import { Composer } from '../components/Composer'
 import { HowItWorks } from '../components/HowItWorks'
-import { ChatRabbit } from '../components/Logo'
+import { LiveBooking } from '../components/LiveBooking'
+import { ChatRabbit, Runner } from '../components/Logo'
 import { ProviderOptions } from '../components/ProviderOptions'
+import { Errand, Trail } from '../components/Scenery'
 import { ServiceArt } from '../components/ServiceArt'
-import { Errand, Street } from '../components/Street'
 import { useToast } from '../components/toastContext'
 import { isOpen } from '../lib/bookings'
 import { getPosition } from '../lib/geolocation'
@@ -17,14 +18,14 @@ import { useBookings, useProfile } from '../state/queries'
 
 /** `starter` is a complete request already, and the person can add to it before sending. */
 const SERVICES = [
-  { name: 'Plumber', text: 'Leaks, drains and taps', starter: 'I need a plumber today. ' },
-  { name: 'Electrician', text: 'Wiring, fans and fuses', starter: 'I need an electrician today. ' },
-  { name: 'Cleaner', text: 'A room or the whole house', starter: 'I need a cleaner this week. ' },
-  { name: 'AC repair', text: 'Service, gas and faults', starter: 'My AC needs a service. ' },
-  { name: 'Food', text: 'Dinner without cooking', starter: 'I want food delivered tonight. ' },
-  { name: 'Barber', text: 'A trim or a fresh start', starter: 'I need a haircut today. ' },
-  { name: 'Car mechanic', text: 'Punctures and strange noises', starter: 'My car needs a mechanic. ' },
-  { name: 'Groceries', text: 'Milk, bread and the rest', starter: 'I need groceries delivered. ' },
+  { name: 'Plumber', starter: 'I need a plumber today. ' },
+  { name: 'Electrician', starter: 'I need an electrician today. ' },
+  { name: 'Cleaner', starter: 'I need a cleaner this week. ' },
+  { name: 'AC repair', starter: 'My AC needs a service. ' },
+  { name: 'Food', starter: 'I want food delivered tonight. ' },
+  { name: 'Barber', starter: 'I need a haircut today. ' },
+  { name: 'Car mechanic', starter: 'My car needs a mechanic. ' },
+  { name: 'Groceries', starter: 'I need groceries delivered. ' },
 ]
 
 function greeting() {
@@ -60,7 +61,7 @@ function LocationSwitch({ area, position, onChange }) {
   )
 }
 
-function Entry({ entry, onRetry }) {
+function Entry({ entry, showOptions, onRetry }) {
   if (entry.from === 'user') return <p className="bubble bubble-mine">{entry.text}</p>
   return (
     <div className="answer">
@@ -71,7 +72,7 @@ function Entry({ entry, onRetry }) {
           Try again
         </Button>
       )}
-      {entry.kind === 'options' && <ProviderOptions result={entry} />}
+      {showOptions && <ProviderOptions result={entry} />}
     </div>
   )
 }
@@ -90,36 +91,36 @@ function Home({ profile, renderComposer }) {
     <>
       <title>RabbitaAI</title>
       <div className="home-hero">
+        <Trail />
         <div className="home-ask">
+          <Runner shaded />
           <h1>
             <span>
               {greeting()}, {profile.name.trim().split(/\s+/)[0]}
             </span>
-            What do you need a hand with?
+            What do you need done?
           </h1>
           {renderComposer(starter)}
         </div>
-        <Street />
       </div>
       <div className="home-below">
-        <BookingGroup title="On the go" bookings={open.slice(0, 3)} />
-        <section>
-          <h2>Or start with one of these</h2>
+        <section aria-label="Start with a service">
           <ul className="services">
-            {SERVICES.map(({ name, text, starter: words }) => {
-              const { drawing, tint } = describeService(name)
+            {SERVICES.map(({ name, starter: words }) => {
+              const { picture, tint } = describeService(name)
               return (
                 <li key={name}>
                   <button type="button" className={`tint-${tint}`} onClick={() => start(words)}>
+                    <ServiceArt picture={picture} />
                     <strong>{name}</strong>
-                    <span>{text}</span>
-                    <ServiceArt drawing={drawing} />
                   </button>
                 </li>
               )
             })}
           </ul>
         </section>
+        {open.length > 0 && <LiveBooking booking={open[0]} />}
+        <BookingGroup title="Also on the go" bookings={open.slice(1, 4)} />
         <HowItWorks />
       </div>
     </>
@@ -131,15 +132,18 @@ export default function NewRequest() {
   const { entries, isSearching, send, clear } = useConversation()
   const [position, setPosition] = useState(null)
   const log = useRef(null)
+  // The newest options get their own column. Older ones stay where they were in the conversation.
+  const latest = isSearching ? null : entries.findLast((entry) => entry.kind === 'options')
 
   useEffect(() => {
     // Bring the latest exchange to the top, so a long list of options is read from its start.
     const mine = log.current?.querySelectorAll('.bubble-mine')
     mine?.[mine.length - 1]?.scrollIntoView({ block: 'start' })
-  }, [entries])
+    // On a wide screen the conversation scrolls by itself, next to the options. Those start at the top of the page.
+    if (latest && window.matchMedia('(min-width: 64.01rem)').matches) window.scrollTo(0, 0)
+  }, [entries, latest])
 
   const submit = (message) => send(message, position)
-
   const renderComposer = (starter = '') => (
     <Composer
       key={starter}
@@ -156,7 +160,7 @@ export default function NewRequest() {
   if (entries.length === 0) return <Home profile={profile} renderComposer={renderComposer} />
 
   return (
-    <div className="request">
+    <div className={latest ? 'request request-with-options' : 'request'}>
       <title>Your request | RabbitaAI</title>
       <header className="request-bar">
         <h1>Your request</h1>
@@ -165,19 +169,22 @@ export default function NewRequest() {
           Start over
         </Button>
       </header>
-      <div className="request-log" ref={log} role="log" aria-label="Conversation">
-        {entries.map((entry) => (
-          <Entry key={entry.id} entry={entry} onRetry={submit} />
-        ))}
-        {isSearching && (
-          <div className="answer">
-            <ChatRabbit />
-            <p className="bubble">On it. I am having a look around {position ? 'you' : profile.preferences.defaultArea}.</p>
-            <Errand />
-          </div>
-        )}
+      <div className="request-chat">
+        <div className="request-log" ref={log} role="log" aria-label="Conversation">
+          {entries.map((entry) => (
+            <Entry key={entry.id} entry={entry} showOptions={entry.kind === 'options' && entry !== latest} onRetry={submit} />
+          ))}
+          {isSearching && (
+            <div className="answer">
+              <ChatRabbit />
+              <p className="bubble">On it. I am having a look around {position ? 'you' : profile.preferences.defaultArea}.</p>
+              <Errand />
+            </div>
+          )}
+        </div>
+        <div className="request-composer">{renderComposer()}</div>
       </div>
-      <div className="request-composer">{renderComposer()}</div>
+      {latest && <ProviderOptions key={latest.id} result={latest} />}
     </div>
   )
 }

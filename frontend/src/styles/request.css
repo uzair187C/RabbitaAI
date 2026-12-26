@@ -82,6 +82,9 @@
   color: var(--ink-soft);
   font-size: 0.9375rem;
 }
+.location-switch > svg {
+  flex: none;
+}
 
 .options-header {
   display: flex;
@@ -202,17 +205,48 @@
   .request {
     padding: 0 1rem;
   }
+  .request-bar {
+    margin: 0 -1rem;
+    padding: 0.625rem 1rem;
+  }
   .request-bar h1 {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
+  }
+  .request-log > * {
+    scroll-margin-top: 4.25rem;
+  }
+  .request-log {
+    gap: 1rem;
+    padding: 0.5rem 0 1.25rem;
+  }
+  .bubble-mine {
+    max-width: 85%;
   }
   .request-composer {
-    padding-bottom: 1rem;
+    margin: 0 -1rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .location-switch {
+    flex-wrap: nowrap;
+    margin: 0.625rem 0.25rem 0;
+  }
+  .location-switch-area {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .location-switch .text-button {
+    flex: none;
   }
   .answer {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.875rem 0.5rem;
   }
   .answer > .chat-rabbit {
-    width: 2.5rem;
+    width: 2.25rem;
   }
   .answer > .options,
   .answer > .errand {
@@ -229,18 +263,29 @@
     font-size: 1.375rem;
   }
   .option {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: 5rem minmax(0, 1fr);
     align-items: start;
     gap: 0.75rem 0.875rem;
-    padding: 0.75rem;
+    padding: 0.875rem;
+  }
+  .option h3 {
+    font-size: 1.125rem;
+  }
+  .option .facts {
+    gap: 0 0.75rem;
+    font-size: 0.875rem;
+  }
+  .option-text p {
+    font-size: 0.9375rem;
+    line-height: 1.4;
   }
   .option-picture {
     align-self: start;
     min-height: 0;
-    height: 4.5rem;
+    height: 5rem;
   }
   .option-picture .service-art {
-    width: 3.75rem;
+    width: 4.25rem;
   }
   .option > .button {
     grid-column: 1 / -1;

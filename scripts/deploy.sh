@@ -109,6 +109,40 @@ else
   MODE=simulated
 fi
 
+say "Checking the database"
+npm ci --prefix backend --omit=dev --no-audit --no-fund --loglevel=error
+# Cloud Shell is outside your network too, so what works here will usually work for the server.
+database=${answers[MONGODB_URI]:-$(node -p '
+  JSON.parse(require("fs").readFileSync(process.argv[1])).spec.template.spec.containers[0].env
+    .find((e) => e.name === "MONGODB_URI").value ?? ""
+' "$work/service.json")}
+if [ -n "$database" ]; then
+  (cd backend && MONGODB_URI=$database node --input-type=module -e '
+    import mongoose from "mongoose"
+    const NETWORK = `The database did not answer. In MongoDB Atlas, check these two:
+  1. Database > Clusters: if the cluster says Paused, press Resume and wait until it is ready.
+  2. Network Access: there has to be an active entry 0.0.0.0/0, because the server has no fixed address.`
+    try {
+      await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 })
+      await mongoose.connection.db.command({ ping: 1 })
+      console.log("The database answers.")
+      process.exit(0)
+    } catch (error) {
+      const text = String(error.message)
+      if (error.code === 8000 || error.code === 18 || /auth/i.test(text)) {
+        console.error("MongoDB does not accept this user name and password. In MongoDB Atlas, open Database Access, set a new password and use it here.")
+      } else if (/ENOTFOUND|ENODATA|querySrv/.test(text)) {
+        console.error("The address of the database does not exist, or the cluster is paused or deleted.\n" + NETWORK)
+      } else if (error.name === "MongoParseError") {
+        console.error("The database address is not written correctly. Copy it again from Atlas > Connect > Drivers.")
+      } else {
+        console.error(NETWORK)
+      }
+      process.exit(1)
+    }
+  ') || stop "Nothing was changed. Fix this first, then run the same command again."
+fi
+
 say "Building the site"
 # Hosting publishes these two values itself. They are not secrets.
 curl -fsS "$SITE/__/firebase/init.json" -o "$work/firebase.json" ||
@@ -128,6 +162,20 @@ echo "  Messages: $([ "$MODE" = test ] && echo "your own WhatsApp number" || ech
 read -rp "Continue? [y/N] " go </dev/tty
 [[ $go =~ ^[Yy] ]] || stop "Nothing was changed."
 
+# Shows what the new version logged before it gave up. The backend never logs keys or personal details.
+explain_failed_start() {
+  local revision
+  revision=$(gcloud run services describe "$SERVICE" --project "$BACKEND_PROJECT" --region "$REGION" \
+    --format='value(status.latestCreatedRevisionName)') || revision=""
+  if [ -n "$revision" ]; then
+    say "What the backend said"
+    sleep 10 # Logs arrive a little later.
+    gcloud logging read "resource.type=cloud_run_revision AND resource.labels.revision_name=$revision AND severity>=ERROR" \
+      --project "$BACKEND_PROJECT" --limit 5 --format='value(textPayload,jsonPayload.message,jsonPayload.error.message)' || true
+  fi
+  stop "The backend did not start, so the old one is still running and the site was not changed."
+}
+
 say "Updating the backend. This takes a few minutes."
 # A file keeps the keys out of the list of running programs.
 {
@@ -145,7 +193,7 @@ gcloud run deploy "$SERVICE" --project "$BACKEND_PROJECT" --region "$REGION" --s
   --allow-unauthenticated --max-instances 1 --timeout 3600 --quiet \
   --remove-env-vars DEMO_MODE,DEMO_PROVIDER_PHONE,MONGODB_MCP_URL,FIREBASE_CLIENT_EMAIL,FIREBASE_PRIVATE_KEY \
   --flags-file "$work/flags.yaml" ||
-  stop "The backend did not start, so the old one is still running and the site was not changed. The reason is in the log linked above."
+  explain_failed_start
 curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$VITE_BACKEND_URL/api/health" >/dev/null ||
   stop "The backend started but cannot reach the database. The site was not changed."
 

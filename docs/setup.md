@@ -7,7 +7,7 @@ Values go in two places:
 | Where | On your computer | Deployed |
 | --- | --- | --- |
 | Backend | `backend/.env` | Cloud Run > your service > Edit and deploy > Variables and secrets |
-| Frontend | `frontend/.env` | The same file, on the computer that runs the build. Values are read during `npm run build` |
+| Frontend | `frontend/.env` | Filled in by `scripts/deploy.sh`. Values are read during `npm run build` |
 
 Neither `.env` file is ever committed. Do not put keys in chats, issues or commits.
 
@@ -71,6 +71,17 @@ Restrict the Maps key to those two APIs, so that it is of little use to anyone e
 
 ## Going live
 
+`scripts/deploy.sh` puts the backend and the site online together. It keeps the keys the Cloud Run service already has,
+asks for the ones that are missing, and says what it is about to do before it changes anything.
+
+1. Do steps 2 and 3 of [Google sign-in](#google-sign-in) once.
+2. Open [Google Cloud Shell](https://shell.cloud.google.com) with the Google account that owns the Firebase project. Nothing
+   has to be installed.
+3. Paste this and press Enter:
+
+```sh
+rm -rf RabbitaAI && git clone https://github.com/uzair187C/RabbitaAI.git && bash RabbitaAI/scripts/deploy.sh
+```
+
 A deployed backend refuses to start until it has the database, Gemini, Maps and Google sign-in, plus `FRONTEND_URL` with
-the address of the site. The log names whatever is missing. The frontend also needs `VITE_BACKEND_URL` with the address of
-the backend. Deploy both together.
+the address of the site. The log names whatever is missing, and the version that was running stays online.

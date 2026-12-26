@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Puts the backend (Cloud Run) and the site (Firebase Hosting) online together.
+# Made for Google Cloud Shell, where you are signed in already. See "Going live" in docs/setup.md.
+# Keys that the Cloud Run service already has are kept. What you type is never shown or saved to a file that stays.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+SERVICE=${SERVICE:-rabbita-backend}
+REGION=${REGION:-us-central1}
+SITE_PROJECT=$(node -p 'JSON.parse(require("fs").readFileSync("frontend/.firebaserc")).projects.default')
+SITE=https://$SITE_PROJECT.web.app
+
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+stop() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+
+work=$(mktemp -d)
+chmod 700 "$work"
+trap 'rm -rf "$work"' EXIT
+
+say "Looking for the backend"
+node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 12) ? 0 : 1)' ||
+  stop "Node.js 22.12 or newer is needed. Run: nvm install 22, then start this again."
+
+# The service can live in the same project as the site or in another one of yours.
+BACKEND_PROJECT=${BACKEND_PROJECT:-}
+if [ -z "$BACKEND_PROJECT" ]; then
+  for project in "$SITE_PROJECT" $(gcloud projects list --format='value(projectId)'); do
+    if gcloud run services describe "$SERVICE" --project "$project" --region "$REGION" --format=json --quiet \
+      >"$work/service.json" 2>/dev/null </dev/null; then
+      BACKEND_PROJECT=$project
+      break
+    fi
+  done
+fi
+[ -n "$BACKEND_PROJECT" ] || stop "No service called $SERVICE was found. Check that you are signed in with the Google account that owns it."
+gcloud run services describe "$SERVICE" --project "$BACKEND_PROJECT" --region "$REGION" --format=json >"$work/service.json"
+echo "Found $SERVICE in $BACKEND_PROJECT."
+
+# Names only. Values are never printed.
+node -e '
+  const service = JSON.parse(require("fs").readFileSync(process.argv[1]))
+  const env = service.spec.template.spec.containers[0].env ?? []
+  console.log(env.filter((e) => e.value || e.valueFrom).map((e) => e.name).join("\n"))
+' "$work/service.json" >"$work/present"
+has() { grep -qx "$1" "$work/present"; }
+
+declare -A answers=()
+# ask NAME "question": hidden while typing. Enter keeps the value the server has.
+ask() {
+  local value hint=""
+  has "$1" && hint=" (Enter keeps the current one)"
+  while true; do
+    read -rsp "$2$hint: " value </dev/tty
+    echo
+    value=${value//[$'\r\n']/}
+    if [ -n "$value" ]; then answers[$1]=$value && return; fi
+    if has "$1"; then return; fi
+    echo "This one is needed."
+  done
+}
+
+say "Keys. Nothing you paste is shown."
+ask MONGODB_URI "MongoDB address, with the new password"
+has GEMINI_API_KEY || ask GEMINI_API_KEY "Gemini key"
+has GOOGLE_MAPS_API_KEY || ask GOOGLE_MAPS_API_KEY "Google Maps key"
+
+read -rp "Send bookings to your own WhatsApp? Otherwise a simulated shop replies. [y/N] " whatsapp </dev/tty
+if [[ $whatsapp =~ ^[Yy] ]]; then
+  MODE=test
+  ask TEST_PROVIDER_PHONE "Your WhatsApp number, with the country code"
+  ask WHATSAPP_PHONE_ID "Phone number ID"
+  ask WHATSAPP_TOKEN "New access token"
+  ask WHATSAPP_VERIFY_TOKEN "Verify token, any words you choose"
+  ask WHATSAPP_APP_SECRET "App secret"
+else
+  MODE=simulated
+fi
+
+say "Building the site"
+# Hosting publishes these two values itself. They are not secrets.
+curl -fsS "$SITE/__/firebase/init.json" -o "$work/firebase.json" ||
+  stop "Could not read the Firebase settings of $SITE_PROJECT. Check that the project has a web app in the Firebase console."
+firebase_value() { node -p 'JSON.parse(require("fs").readFileSync(process.argv[1]))[process.argv[2]] ?? ""' "$work/firebase.json" "$1"; }
+VITE_FIREBASE_API_KEY=$(firebase_value apiKey)
+[ -n "$VITE_FIREBASE_API_KEY" ] || stop "The Firebase project has no web app yet. Add one under Project settings, then start this again."
+VITE_BACKEND_URL=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).status.url' "$work/service.json")
+export VITE_FIREBASE_API_KEY VITE_BACKEND_URL VITE_FIREBASE_PROJECT_ID=$SITE_PROJECT VITE_AUTH_MODE=firebase
+npm ci --prefix frontend --no-audit --no-fund
+npm run build --prefix frontend
+
+say "Ready to put this online"
+echo "  Site:     $SITE"
+echo "  Backend:  $VITE_BACKEND_URL"
+echo "  Messages: $([ "$MODE" = test ] && echo "your own WhatsApp number" || echo "simulated"). No real business is contacted."
+read -rp "Continue? [y/N] " go </dev/tty
+[[ $go =~ ^[Yy] ]] || stop "Nothing was changed."
+
+say "Updating the backend. This takes a few minutes."
+# A file keeps the keys out of the list of running programs.
+{
+  for name in "${!answers[@]}"; do printf '%s\0%s\0' "$name" "${answers[$name]}"; done
+  printf '%s\0' NODE_ENV production AUTH_MODE firebase FIREBASE_PROJECT_ID "$SITE_PROJECT" MESSAGING_MODE "$MODE" \
+    FRONTEND_URL "$SITE,https://$SITE_PROJECT.firebaseapp.com"
+} | node -e '
+  const parts = require("fs").readFileSync(0, "utf8").split("\0").slice(0, -1)
+  const env = {}
+  for (let i = 0; i < parts.length; i += 2) env[parts[i]] = parts[i + 1]
+  console.log(JSON.stringify({ "--update-env-vars": env }))
+' >"$work/flags.yaml"
+# One instance, because live updates only reach people connected to the instance that made them.
+gcloud run deploy "$SERVICE" --project "$BACKEND_PROJECT" --region "$REGION" --source backend \
+  --allow-unauthenticated --max-instances 1 --timeout 3600 --quiet \
+  --remove-env-vars DEMO_MODE,DEMO_PROVIDER_PHONE,MONGODB_MCP_URL,FIREBASE_CLIENT_EMAIL,FIREBASE_PRIVATE_KEY \
+  --flags-file "$work/flags.yaml" ||
+  stop "The backend did not start, so the old one is still running and the site was not changed. The reason is in the log linked above."
+curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$VITE_BACKEND_URL/api/health" >/dev/null ||
+  stop "The backend started but cannot reach the database. The site was not changed."
+
+say "Updating the site"
+command -v firebase >/dev/null || npm install --global firebase-tools
+firebase projects:list >/dev/null 2>&1 || firebase login --no-localhost
+(cd frontend && firebase deploy --only hosting --project "$SITE_PROJECT")
+
+say "Live at $SITE"
+if [ "$MODE" = test ]; then
+  echo "In Meta, set the WhatsApp callback address to $VITE_BACKEND_URL/webhook/whatsapp and subscribe to messages."
+  echo "Then send any message from your phone to the WhatsApp test number."
+fi

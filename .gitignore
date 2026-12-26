@@ -44,3 +44,6 @@ backend/list-models*.js
 *.njsproj
 *.sln
 *.sw?
+
+# Build caches
+.vite/

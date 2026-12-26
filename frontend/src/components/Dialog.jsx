@@ -8,6 +8,8 @@ export function Dialog({ title, onClose, children, actions }) {
   useEffect(() => {
     const dialog = ref.current
     dialog.showModal()
+    // The browser scrolls a long dialog to its first button. People should start at the title.
+    dialog.scrollTop = 0
     return () => dialog.close()
   }, [])
 

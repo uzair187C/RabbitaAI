@@ -66,6 +66,6 @@
 @media (max-width: 48rem) {
   :root {
     --top-height: 0px;
-    --nav-height: calc(4.25rem + env(safe-area-inset-bottom));
+    --nav-height: calc(4rem + env(safe-area-inset-bottom));
   }
 }

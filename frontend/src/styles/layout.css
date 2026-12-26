@@ -198,7 +198,22 @@
   .topbar {
     position: static;
     grid-template-columns: 1fr auto;
-    height: 4.25rem;
+    height: 4rem;
+    padding: 0 1rem;
+  }
+  /* The logo and the area belong to the home page. Other pages start with their own title. */
+  .shell:not(:has(.home-hero)) .topbar {
+    height: 0;
+  }
+  .shell:not(:has(.home-hero)) :is(.topbar-start, .topbar-account) {
+    display: none;
+  }
+  /* A booking is a conversation, with its own way back, so it gets the whole screen. */
+  .shell:has(.booking) {
+    --nav-height: 0px;
+  }
+  .shell:has(.booking) .topbar nav {
+    display: none;
   }
   .topbar-start {
     gap: 0.75rem;
@@ -224,13 +239,18 @@
     border: 0;
     font-size: 0.8125rem;
   }
-  .topbar nav a.active {
-    color: var(--primary);
+  .topbar nav a svg {
+    box-sizing: content-box;
+    padding: 0.25rem 1rem;
+    border-radius: 999px;
+  }
+  .topbar nav a.active svg {
+    background: var(--tint-leaf);
   }
   .nav-badge {
     position: absolute;
-    top: 0.125rem;
-    left: calc(50% + 0.5rem);
+    top: 0;
+    left: calc(50% + 0.375rem);
     min-width: 1.125rem;
     padding: 0 0.25rem;
     font-size: 0.75rem;
@@ -240,12 +260,28 @@
     display: none;
   }
   .mobile-only {
-    display: block;
+    display: revert;
+  }
+  .wide-only {
+    display: none;
   }
   .page {
-    padding: 1.75rem 1rem 2.5rem;
+    padding: 1.25rem 1rem 2rem;
   }
   .page-header {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .page-header p {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .page-header .button {
+    margin-right: -0.875rem;
+  }
+  .empty {
+    padding: 2.5rem 1.25rem 2.75rem;
+  }
+  .empty .runner {
+    width: 7rem;
   }
 }

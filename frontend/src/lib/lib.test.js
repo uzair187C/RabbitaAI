@@ -1,9 +1,11 @@
-import { describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { signInProblem } from './auth.firebase'
 import { describeStatus } from './bookings'
 import { formatDay, formatDistance } from './format'
 import { sortOptions } from './options'
 import { isValidPhone, joinPhone, splitPhone } from './phone'
 import { checkForm, toForm, toProfile } from './profile'
+import { forgetConversations, loadConversation, saveConversation } from './savedConversation'
 import { describeService } from './services'
 
 describe('phone numbers', () => {
@@ -51,6 +53,42 @@ describe('profile form', () => {
       'address',
     ])
   })
+})
+
+describe('the saved conversation', () => {
+  const HOUR = 60 * 60 * 1000
+  const entries = [{ id: '1', kind: 'options', providers: [{ name: 'Northside', isOpen: true }] }]
+  beforeEach(() => {
+    const items = {}
+    globalThis.localStorage = Object.defineProperties(items, {
+      getItem: { value: (key) => items[key] ?? null },
+      setItem: { value: (key, value) => (items[key] = value) },
+      removeItem: { value: (key) => delete items[key] },
+    })
+  })
+
+  test('belongs to one person and is gone after signing out', () => {
+    saveConversation('ayesha', entries)
+    expect(loadConversation('ayesha')).toEqual(entries)
+    expect(loadConversation('bilal')).toEqual([])
+    forgetConversations()
+    expect(loadConversation('ayesha')).toEqual([])
+  })
+  test('drops opening hours after an hour and everything after a week', () => {
+    saveConversation('ayesha', entries, 0)
+    expect(loadConversation('ayesha', 2 * HOUR)[0].providers[0]).toEqual({ name: 'Northside', isOpen: null })
+    expect(loadConversation('ayesha', 8 * 24 * HOUR)).toEqual([])
+  })
+  test('ignores anything it cannot read', () => {
+    localStorage.setItem('rabbitaai.conversation.ayesha', '{broken')
+    expect(loadConversation('ayesha')).toEqual([])
+  })
+})
+
+test('Google sign-in problems get a message people can act on', () => {
+  expect(signInProblem({ code: 'auth/unauthorized-domain' })).toMatch(/web address/)
+  expect(signInProblem({ code: 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' })).toMatch(/not set up/)
+  expect(signInProblem(new Error('?'))).toMatch(/Try again/)
 })
 
 test('days are described relative to today', () => {

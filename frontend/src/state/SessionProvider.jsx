@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { auth } from '../lib/auth'
+import { forgetConversations } from '../lib/savedConversation'
 import { SessionContext } from './session'
 
 export function SessionProvider({ children }) {
@@ -13,7 +14,7 @@ export function SessionProvider({ children }) {
         // One person's data must never be on screen for the next one.
         if (!user) {
           queryClient.clear()
-          sessionStorage.clear()
+          forgetConversations()
         }
         setSession({ status: user ? 'signed-in' : 'signed-out', uid: user?.uid ?? null })
       }),

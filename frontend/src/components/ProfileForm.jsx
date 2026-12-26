@@ -130,7 +130,7 @@ export function ProfileForm({ profile, submitLabel, showPreferences = false, onS
             <p>These shape who we suggest and how we answer businesses for you.</p>
           </div>
           <div className="section-fields">
-            <Field label={`Search within ${form.radiusKm} km`} help="We look further only when nothing closer fits.">
+            <Field label={`Search within ${form.radiusKm} km`} help="We look further only when nothing closer fits, and tell you when we do.">
               {(props) => (
                 <input
                   type="range"
@@ -144,6 +144,7 @@ export function ProfileForm({ profile, submitLabel, showPreferences = false, onS
             </Field>
             <Choices
               legend="Budget"
+              help="Decides who comes first. With a small budget, we also ask for the price up front."
               options={PRICE_RANGES}
               isOn={(value) => form.priceRange === value}
               onToggle={(priceRange) => set({ priceRange })}
@@ -161,6 +162,7 @@ export function ProfileForm({ profile, submitLabel, showPreferences = false, onS
             </Field>
             <Choices
               legend="Times that usually suit you"
+              help="Mentioned to the business when we ask if they are free."
               type="checkbox"
               options={TIMES.map((value) => ({ value, label: value }))}
               isOn={(value) => form.timing.includes(value)}
@@ -177,7 +179,7 @@ export function ProfileForm({ profile, submitLabel, showPreferences = false, onS
                 </select>
               )}
             </Field>
-            <Field label="Good to know" help="Used to answer questions from businesses. For example, use the back gate.">
+            <Field label="Good to know" help="Given to the business together with your address. For example, use the back gate.">
               {(props) => <textarea rows={3} maxLength={300} {...props} {...bind('bio')} />}
             </Field>
           </div>

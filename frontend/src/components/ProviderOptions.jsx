@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { MODE_WARNING } from '../lib/bookings'
 import { SORTS, sortOptions } from '../lib/options'
@@ -54,7 +54,7 @@ function ConfirmBooking({ provider, result, onClose }) {
 
 export function ProviderOptions({ result }) {
   const [chosen, setChosen] = useState(null)
-  const { bookedPlaceId, providers, source } = result
+  const { bookedPlaceId, note, providers, source } = result
   const [sort, setSort] = useState(SORTS[0].key)
   const best = providers[0].placeId
 
@@ -74,6 +74,11 @@ export function ProviderOptions({ result }) {
           </div>
         )}
       </header>
+      {note && (
+        <p className="options-note">
+          {note} <Link to="/settings">Change settings</Link>
+        </p>
+      )}
       <ol className="options-list">
         {sortOptions(providers, sort).map((provider) => (
           <li key={provider.placeId} className={provider.placeId === best ? 'option option-best' : 'option'}>

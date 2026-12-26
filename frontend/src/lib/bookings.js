@@ -17,9 +17,9 @@ export function describeStatus({ status, needsReply }) {
 /** Shown before booking. MODE_NOTE is the same fact afterwards. */
 export const MODE_WARNING = {
   simulated: 'This is a demo. A simulated business will reply, and nobody real is contacted.',
-  test: 'This is a test. Messages will go to your WhatsApp test number, not to the business.',
+  test: 'This is a test. Messages go to RabbitaAI’s own WhatsApp number, not to the business.',
 }
 export const MODE_NOTE = {
   simulated: 'This is a demo booking. A simulated business is replying, and nobody real was contacted.',
-  test: 'This is a test booking. Messages go to your WhatsApp test number, not to the business.',
+  test: 'This is a test booking. Messages go to RabbitaAI’s own WhatsApp number, not to the business.',
 }

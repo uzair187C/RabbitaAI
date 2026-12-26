@@ -1,28 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../lib/api'
+import { loadConversation, saveConversation } from '../lib/savedConversation'
 import { ConversationContext } from './conversation'
+import { useSession } from './session'
 
-const STORAGE_KEY = 'rabbitaai.conversation'
 const HISTORY_LENGTH = 8
-
-function restore() {
-  try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) ?? []
-  } catch {
-    return []
-  }
-}
 
 const entry = (fields) => ({ id: crypto.randomUUID(), ...fields })
 
-/** Sits above the pages, so the conversation is still there after a look at another page. */
+/** Sits above the pages, so the conversation is still there after a look at another page, or on the next visit. */
 export function ConversationProvider({ children }) {
-  const [entries, setEntries] = useState(restore)
+  const { uid } = useSession()
+  const [entries, setEntries] = useState(() => loadConversation(uid))
   const [isSearching, setIsSearching] = useState(false)
 
   useEffect(() => {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
-  }, [entries])
+    saveConversation(uid, entries)
+  }, [uid, entries])
 
   const send = useCallback(
     async (message, location) => {

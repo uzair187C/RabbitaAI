@@ -1,8 +1,10 @@
 import { Star } from 'lucide-react'
 import { formatDistance } from '../lib/format'
 
+const PRICES = { low: 'Low prices', medium: 'Mid-range prices', high: 'High prices' }
+
 export function ProviderFacts({ provider }) {
-  const { rating, ratingCount, distanceKm, isOpen } = provider
+  const { rating, ratingCount, distanceKm, isOpen, priceLevel } = provider
   return (
     <ul className="facts">
       <li>
@@ -16,6 +18,7 @@ export function ProviderFacts({ provider }) {
         )}
       </li>
       {distanceKm !== null && <li>{formatDistance(distanceKm)}</li>}
+      {PRICES[priceLevel] && <li>{PRICES[priceLevel]}</li>}
       {isOpen !== null && <li className={isOpen ? 'facts-open' : 'facts-closed'}>{isOpen ? 'Open now' : 'Closed now'}</li>}
     </ul>
   )

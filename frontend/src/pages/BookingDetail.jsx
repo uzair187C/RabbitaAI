@@ -11,7 +11,7 @@ import { ServiceIcon } from '../components/ServiceArt'
 import { StatusSteps, StatusTag } from '../components/Status'
 import { useToast } from '../components/toastContext'
 import { api } from '../lib/api'
-import { MODE_NOTE, isOpen } from '../lib/bookings'
+import { MODE_NOTE, isOpen, waitingText } from '../lib/bookings'
 import { formatDay, formatTime } from '../lib/format'
 import { useBooking, useBookingAction } from '../state/queries'
 
@@ -36,7 +36,7 @@ function Messages({ booking }) {
       {isWaiting && (
         <p className="waiting">
           <Runner />
-          Waiting to hear back from {booking.provider.name}
+          {waitingText(booking)}
         </p>
       )}
       {booking.status === 'confirmed' && (

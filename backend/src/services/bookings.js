@@ -130,6 +130,7 @@ export function createBookingService({ agent, places, messenger, realtime }) {
         found = await findProviders(intent.queries, location ?? { lat, lng }, user.preferences);
       } catch (err) {
         logger.error('Places search unavailable', { err });
+        if (err instanceof AppError) throw err;
         throw unavailable('We could not search for businesses just now. Try again in a moment.');
       }
 

@@ -1,3 +1,5 @@
+import { unavailable } from '../../lib/errors.js';
+import { readGoogleError } from '../../lib/googleErrors.js';
 import { logger } from '../../lib/logger.js';
 import { distanceInKm } from './distance.js';
 
@@ -71,7 +73,14 @@ export function createGooglePlaces(key, fetchFn = fetch) {
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`Places search failed with status ${response.status}`);
+    if (!response.ok) {
+      const problem = readGoogleError(response.status, await response.json().catch(() => null));
+      logger.warn('Google Maps refused a search', { status: problem.status, reason: problem.reason });
+      if (problem.keyRefused) {
+        throw unavailable('Businesses cannot be searched, because the Maps key was refused by Google. Check that key.');
+      }
+      throw new Error(`Places search failed with status ${response.status}`);
+    }
     return (await response.json()).places ?? [];
   }
 
@@ -94,7 +103,7 @@ export function createGooglePlaces(key, fetchFn = fetch) {
       for (const { reason } of settled.filter((r) => r.status === 'rejected')) {
         logger.warn('Places search failed', { err: reason });
       }
-      if (!succeeded.length) throw new Error('Every places search failed');
+      if (!succeeded.length) throw settled[0]?.reason ?? new Error('There was nothing to search for');
 
       const byId = new Map();
       for (const place of succeeded.flatMap((r) => r.value)) {

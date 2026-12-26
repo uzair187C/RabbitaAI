@@ -21,5 +21,11 @@ export const MODE_WARNING = {
 }
 export const MODE_NOTE = {
   simulated: 'This is a demo booking. A simulated business is replying, and nobody real was contacted.',
-  test: 'This is a test booking. Messages go to RabbitaAI’s own WhatsApp number, not to the business.',
+  test: 'This is a test booking. Messages go to RabbitaAI’s own test phone, not to the business.',
 }
+
+/** Who has to answer next. In a test that is the person holding the test phone, so it says so. */
+export const waitingText = ({ messagingMode, provider }) =>
+  messagingMode === 'test'
+    ? 'Waiting for an answer from the test phone. Reply to the message there on WhatsApp.'
+    : `Waiting to hear back from ${provider.name}`

@@ -1,6 +1,7 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { z } from 'zod';
 import { unavailable } from '../../lib/errors.js';
+import { parseJson, readGoogleError } from '../../lib/googleErrors.js';
 import { logger } from '../../lib/logger.js';
 import { COMPOSE, RANK, READ_PROVIDER, UNDERSTAND } from './prompts.js';
 
@@ -9,13 +10,19 @@ const TIMEOUT_MS = 20_000;
 const text = z.string().trim();
 const nullableText = text.nullish().transform((v) => v || null);
 
+// Models often write null for a field that does not apply, so null means the same as leaving it out.
+const optionalText = text.nullish().transform((v) => v ?? '');
+
 const understandSchema = z
   .object({
     action: z.enum(['search', 'reply']),
-    reply: text.default(''),
-    queries: z.array(text.min(1)).default([]),
-    service: text.default(''),
-    details: text.default(''),
+    reply: optionalText,
+    queries: z
+      .array(text)
+      .nullish()
+      .transform((v) => (v ?? []).filter(Boolean)),
+    service: optionalText,
+    details: optionalText,
   })
   .refine((v) => (v.action === 'search' ? v.queries.length > 0 : v.reply.length > 0));
 
@@ -58,7 +65,9 @@ const bookingOf = (booking) => ({
 export function createGeminiAgent(config, client = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY })) {
   /** Asks each model in turn until one returns JSON that matches the schema. */
   async function ask(systemInstruction, input, schema) {
+    let limitReached = false;
     for (const model of config.GEMINI_MODELS) {
+      const startedAt = Date.now();
       try {
         const response = await client.models.generateContent({
           model,
@@ -66,14 +75,26 @@ export function createGeminiAgent(config, client = new GoogleGenAI({ apiKey: con
           config: {
             systemInstruction,
             responseMimeType: 'application/json',
+            // These are short tasks and someone is waiting, so long reasoning is not worth the time.
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             abortSignal: AbortSignal.timeout(TIMEOUT_MS),
           },
         });
         return schema.parse(JSON.parse(response.text));
       } catch (err) {
-        logger.warn('AI model did not give a usable answer', { model, reason: err.name });
+        if (err.name !== 'ApiError') {
+          logger.warn('AI model did not give a usable answer', { model, reason: err.name, ms: Date.now() - startedAt });
+          continue;
+        }
+        const problem = readGoogleError(err.status, parseJson(err.message));
+        logger.warn('Gemini refused a request', { model, status: problem.status, reason: problem.reason, ms: Date.now() - startedAt });
+        if (problem.keyRefused) {
+          throw unavailable('The assistant cannot answer, because its Gemini key was refused by Google. It needs a new key.');
+        }
+        limitReached ||= problem.limitReached;
       }
     }
+    if (limitReached) throw unavailable('The assistant has reached its Google limit for now. Try again later.');
     throw unavailable('The assistant is busy right now. Try again in a moment.');
   }
 

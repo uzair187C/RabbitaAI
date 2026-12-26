@@ -146,18 +146,70 @@
 }
 
 @media (max-width: 48rem) {
+  /* One column that fits the first screen: name, rabbit, what it does, sign in. */
   .welcome {
-    padding-bottom: 3rem;
+    display: flex;
+    flex-direction: column;
+    min-height: min(100svh, 48rem);
+    padding: 1.25rem 1.25rem 2rem;
   }
+  .welcome-top {
+    font-size: 1.75rem;
+    text-align: left;
+  }
+  .welcome-text {
+    display: contents;
+    text-align: left;
+  }
+  .welcome-text .runner {
+    align-self: flex-end;
+    width: 9rem;
+    margin: auto 1.5rem -0.5rem 0;
+    z-index: 1;
+  }
+  /* The things it takes care of, as a row of tiles for the rabbit to run along. */
   .welcome .trail {
-    top: 3.75rem;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.625rem;
+  }
+  .welcome .trail .service-art {
+    position: static;
+    width: 100%;
+    padding: 10%;
+    border-radius: 20px;
+    background: var(--tint);
+    rotate: none;
+  }
+  .welcome h1 {
+    order: 1;
+    margin-top: 1.5rem;
+    font-size: clamp(2.25rem, 11.5vw, 3rem);
   }
   .welcome-lead {
-    font-size: 1.125rem;
+    order: 1;
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+  }
+  .welcome .button {
+    order: 1;
+    margin-top: 1.25rem;
+  }
+  :is(.welcome-note, .welcome-error) {
+    order: 1;
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+  .welcome .runner {
+    order: -1;
+  }
+  .welcome .welcome-top {
+    order: -2;
   }
   .welcome-example {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 4rem 3rem;
+    padding-block: 5.5rem 2.5rem;
   }
   .welcome-how {
     padding-block: 3rem;
@@ -168,15 +220,24 @@
   }
   .how li {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 4.25rem minmax(0, 1fr);
     align-items: center;
-    gap: 1rem;
+    gap: 0.875rem;
+  }
+  .how h3 {
+    font-size: 1.0625rem;
+  }
+  .how li p {
+    margin-top: 0.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
   }
   .how-picture {
-    height: 5.5rem;
+    height: 4.25rem;
     margin: 0;
+    border-radius: 18px;
   }
   .how-picture > * {
-    height: 3rem;
+    height: 2.25rem;
   }
 }

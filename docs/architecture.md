@@ -60,9 +60,14 @@ picked. Bookings from earlier versions still open, but can no longer send messag
 
 ## Look and feel
 
-RabbitaAI should feel like a friendly neighbourhood, not an office tool. `components/Street.jsx` draws the street of shops,
-which is sunny in the light theme and lit up at night in the dark one. `components/ServiceArt.jsx` draws each service, and
-`lib/services.js` picks the drawing and colour for one.
+RabbitaAI should feel open and welcoming, and pay attention to detail, without turning into a cartoon. Pages are white with
+one strong colour, carrot orange. The main colour is set in one block at the top of `styles/tokens.css`. Each kind of service
+also has its own picture and pastel, picked in `lib/services.js` and shown by `components/ServiceArt.jsx`.
+
+`components/Scenery.jsx` has the path around the large headings and the rabbit on its errand. Large scenes belong on the home
+page, sign-in and empty pages. Working pages, such as results and bookings, keep to small pictures.
+
+The service pictures are Fluent Emoji by Microsoft, under the MIT license in `assets/services/LICENSE`.
 
 There are four rabbits, all in `components/Logo.jsx`, and none of them has an eye:
 
@@ -73,4 +78,4 @@ There are four rabbits, all in `components/Logo.jsx`, and none of them has an ey
 | `ChatRabbit` | Speech bubble | RabbitaAI talking |
 | `Runner` | Running | Searching, waiting and progress |
 
-Yellow means a question is waiting for the customer, or marks the best match. Red is for the main action.
+Yellow means a question is waiting for the customer. Orange is for the main action and the best match. Green is for good news.

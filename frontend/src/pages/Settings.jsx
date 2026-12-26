@@ -13,7 +13,10 @@ export default function Settings() {
     <div className="page">
       <title>Settings | RabbitaAI</title>
       <header className="page-header">
-        <h1>Settings</h1>
+        <div>
+          <h1>Settings</h1>
+          <p>The more we know, the fewer questions you get.</p>
+        </div>
         <div className="mobile-only">
           <Button variant="quiet" size="small" onClick={signOut}>
             <LogOut size={16} aria-hidden="true" />

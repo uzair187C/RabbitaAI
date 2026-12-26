@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { HowItWorks } from '../components/HowItWorks'
 import { ChatRabbit, Runner, Wordmark } from '../components/Logo'
-import { Street } from '../components/Street'
+import { Trail } from '../components/Scenery'
 import { isLocalAuth } from '../lib/auth'
 import { useSession } from '../state/session'
 
@@ -39,45 +39,47 @@ export default function SignIn() {
     <>
       <main>
         <div className="welcome">
+          <Trail />
           <div className="welcome-top">
             <Wordmark />
           </div>
-          <div className="welcome-body">
-            <div className="welcome-text">
-              <h1>Need a hand? Just say so.</h1>
-              <p className="welcome-lead">
-                A leaking sink, a haircut, dinner for six. Tell RabbitaAI what you need and it finds someone nearby and sorts out
-                the booking with you.
+          <div className="welcome-text">
+            <Runner shaded />
+            <h1>Need it done? Send the rabbit.</h1>
+            <p className="welcome-lead">
+              A leaking sink, a haircut, dinner for six. Tell RabbitaAI what you need and it finds someone nearby and sorts out
+              the booking with you.
+            </p>
+            <Button size="large" onClick={handleSignIn} busy={isBusy}>
+              {!isBusy && !isLocalAuth && <GoogleIcon />}
+              {isLocalAuth ? 'Continue as the local test user' : 'Continue with Google'}
+            </Button>
+            {error && (
+              <p className="welcome-error" role="alert">
+                {error}
               </p>
-              <Button size="large" onClick={handleSignIn} busy={isBusy}>
-                {!isBusy && !isLocalAuth && <GoogleIcon />}
-                {isLocalAuth ? 'Continue as the local test user' : 'Continue with Google'}
-              </Button>
-              {error && (
-                <p className="welcome-error" role="alert">
-                  {error}
-                </p>
-              )}
-              <p className="welcome-note">This is a demo. Bookings are simulated and no real business is contacted.</p>
-            </div>
-            <figure className="welcome-chat" aria-label="An example conversation">
-              <p className="bubble bubble-mine">My kitchen sink is leaking. Can someone come today?</p>
-              <div className="answer">
-                <ChatRabbit />
-                <p className="bubble">I found four plumbers near you. Northside is the closest and open now.</p>
-              </div>
-              <p className="bubble bubble-mine">Book them for 4pm please</p>
-              <div className="answer">
-                <ChatRabbit />
-                <p className="bubble">Done. They will be with you at 4pm.</p>
-              </div>
-            </figure>
-          </div>
-          <div className="welcome-street">
-            <Street />
-            <Runner />
+            )}
+            <p className="welcome-note">This is a demo. Bookings are simulated and no real business is contacted.</p>
           </div>
         </div>
+        <section className="welcome-example">
+          <div>
+            <h2>It does the asking for you</h2>
+            <p>No calling around and no waiting on hold. You say it once, and the messages go back and forth without you.</p>
+          </div>
+          <figure className="welcome-chat" aria-label="An example conversation">
+            <p className="bubble bubble-mine">My kitchen sink is leaking. Can someone come today?</p>
+            <div className="answer">
+              <ChatRabbit />
+              <p className="bubble">I found four plumbers near you. Northside is the closest and open now.</p>
+            </div>
+            <p className="bubble bubble-mine">Book them for 4pm please</p>
+            <div className="answer">
+              <ChatRabbit />
+              <p className="bubble">Done. They will be with you at 4pm.</p>
+            </div>
+          </figure>
+        </section>
         <HowItWorks className="welcome-how" />
       </main>
       <footer className="welcome-end">

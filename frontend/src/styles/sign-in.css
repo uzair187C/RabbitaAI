@@ -1,49 +1,57 @@
 .welcome {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: min(100dvh, 62rem);
-  overflow: hidden;
-  background: linear-gradient(var(--sky-top), var(--sky-low));
+  padding: 1.75rem 1.25rem 4rem;
 }
 .welcome-top {
-  padding: 1.75rem clamp(1.25rem, 5vw, 5rem) 0;
-  font-size: 2.25rem;
-}
-.welcome-body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-  width: 100%;
-  max-width: 84rem;
-  margin: 0 auto;
-  padding: 1.25rem clamp(1.25rem, 5vw, 5rem);
+  position: relative;
+  text-align: center;
+  font-size: 2rem;
 }
 .welcome-text {
+  position: relative;
   display: grid;
-  justify-items: start;
-  gap: 1.25rem;
+  justify-items: center;
+  gap: 1.125rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-top: clamp(1.5rem, 5vh, 3rem);
+  text-align: center;
+}
+.welcome-text .runner {
+  width: clamp(8.5rem, 15vw, 12rem);
+  animation: run-in 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+@keyframes run-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-30vw);
+  }
+  30%,
+  70% {
+    translate: 0 -1rem;
+    rotate: -5deg;
+  }
+  50% {
+    translate: 0 0;
+    rotate: 3deg;
+  }
 }
 .welcome h1 {
-  font-size: clamp(3rem, 6vw, 5.25rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.015em;
+  max-width: 34rem;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 .welcome-lead {
-  max-width: 30rem;
+  max-width: 34rem;
+  color: var(--ink-soft);
   font-size: 1.25rem;
 }
 .welcome-note {
-  max-width: 24rem;
+  color: var(--ink-soft);
   font-size: 0.9375rem;
 }
 .welcome-error {
-  padding: 0.625rem 1rem;
-  border-radius: var(--radius-small);
-  background: var(--surface);
   color: var(--danger);
   font-weight: 600;
 }
@@ -56,121 +64,92 @@
   border-radius: 50%;
   background: #ffffff;
 }
+
+/* A tinted band whose top edge curves, like the page dipping into it. */
+.welcome-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  padding: 6rem max(1.25rem, (100% - 68rem) / 2) 5rem;
+  background: radial-gradient(75% 3.5rem at 50% 0, var(--bg) 99%, transparent) var(--sunken);
+}
+.welcome-example h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.02em;
+}
+.welcome-example > div p {
+  max-width: 26rem;
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+}
+.welcome-chat .bubble:not(.bubble-mine) {
+  background: var(--surface);
+}
 .welcome-chat {
   display: grid;
   gap: 0.875rem;
-  max-width: 27rem;
-  padding: 1.5rem;
-  border-radius: 32px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-.welcome-chat .bubble:not(.bubble-mine) {
-  background: var(--bg);
-}
-.welcome-street {
-  position: relative;
-}
-/* Short enough that the rabbit is on screen without scrolling. */
-.welcome-street .street {
-  height: clamp(10rem, 30vh, 21rem);
-}
-.welcome-street .runner {
-  position: absolute;
-  left: 50%;
-  bottom: 0.25rem;
-  width: 7.5rem;
-  margin-left: -4.5rem;
-  color: light-dark(#8a2b55, #ffffff);
-  animation: run-in 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
-}
-@keyframes run-in {
-  0% {
-    transform: translateX(-60vw);
-  }
-  20%,
-  60% {
-    translate: 0 -2rem;
-    rotate: -8deg;
-  }
-  40%,
-  80% {
-    translate: 0 0;
-    rotate: 5deg;
-  }
+  margin: 0;
 }
 
 /* How it works: also on the home page. */
 .how {
   width: 100%;
-  max-width: 72rem;
+  max-width: 68rem;
   margin: 0 auto;
-}
-.how h2 {
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
 }
 .how ol {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 2rem;
   margin-top: 1.25rem;
-}
-.how li {
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 .how-picture {
   display: grid;
   place-items: center;
-  height: 9.5rem;
+  height: 8rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+  color: var(--primary);
 }
-.how-picture svg {
-  height: 5.75rem;
-}
-.how li > div:last-child {
-  padding: 1.25rem 1.5rem 1.5rem;
+.how-picture > * {
+  width: auto;
+  height: 4.75rem;
 }
 .how li p {
-  margin-top: 0.375rem;
+  margin-top: 0.25rem;
   color: var(--ink-soft);
 }
 .welcome-how {
-  padding: 4.5rem clamp(1.25rem, 5vw, 5rem);
+  padding: 4.5rem 1.25rem;
 }
 .welcome-end {
   display: grid;
   justify-items: center;
-  gap: 1rem;
-  padding: 1rem 1.25rem 4rem;
+  gap: 0.75rem;
+  padding: 0 1.25rem 4rem;
+  color: var(--ink-soft);
   text-align: center;
 }
 .welcome-end .wordmark {
-  font-size: clamp(4rem, 13vw, 10rem);
+  color: var(--ink);
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
 }
 
-@media (max-width: 60rem) {
-  .welcome-body {
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: 1.25rem 0.5rem;
-  }
-  .welcome-chat {
-    display: none;
-  }
-}
 @media (max-width: 48rem) {
-  .welcome-top {
-    font-size: 1.875rem;
+  .welcome {
+    padding-bottom: 3rem;
+  }
+  .welcome .trail {
+    top: 3.75rem;
   }
   .welcome-lead {
     font-size: 1.125rem;
   }
-  .welcome-street .street {
-    height: clamp(9rem, 27vh, 15rem);
-  }
-  .welcome-street .runner {
-    width: 5.5rem;
-    margin-left: -3rem;
+  .welcome-example {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 4rem 3rem;
   }
   .welcome-how {
     padding-block: 3rem;
@@ -181,15 +160,15 @@
   }
   .how li {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
   }
   .how-picture {
-    height: 100%;
+    height: 5.5rem;
+    margin: 0;
   }
-  .how-picture svg {
-    height: 3.75rem;
-  }
-  .how li > div:last-child {
-    padding: 1rem 1.125rem;
+  .how-picture > * {
+    height: 3rem;
   }
 }

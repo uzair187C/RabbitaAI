@@ -1,5 +1,5 @@
+import { CircleCheckBig } from 'lucide-react'
 import { ChatRabbit, Runner } from './Logo'
-import { ServiceArt } from './ServiceArt'
 
 const STEPS = [
   {
@@ -9,7 +9,7 @@ const STEPS = [
     picture: <ChatRabbit />,
   },
   {
-    title: 'We run around for you',
+    title: 'We ask around for you',
     text: 'RabbitaAI finds places nearby. You pick one, and it writes to them for you.',
     tint: 'sun',
     picture: <Runner />,
@@ -18,7 +18,7 @@ const STEPS = [
     title: 'You have the last word',
     text: 'If they ask something you have not covered, you get to answer it.',
     tint: 'leaf',
-    picture: <ServiceArt drawing="shop" />,
+    picture: <CircleCheckBig strokeWidth={2.25} aria-hidden="true" />,
   },
 ]
 

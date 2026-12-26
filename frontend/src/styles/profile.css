@@ -1,7 +1,7 @@
 /* First visit */
 .onboarding-hero {
-  overflow: hidden;
-  background: linear-gradient(var(--sky-top), var(--sky-low));
+  padding-bottom: 2rem;
+  background: var(--sunken);
 }
 .onboarding-hero header {
   display: flex;
@@ -29,9 +29,6 @@
   margin-top: 0.25rem;
   font-size: 1.125rem;
 }
-.onboarding-hero .street {
-  height: 11rem;
-}
 .onboarding main {
   max-width: 62rem;
   margin: 0 auto;
@@ -48,7 +45,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
   gap: 1.25rem 3rem;
   padding: 2rem;
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: 28px;
   background: var(--surface);
 }
 .section-intro p {

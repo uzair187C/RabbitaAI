@@ -1,42 +1,8 @@
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { BookingGroup } from '../components/BookingGroup'
 import { Button, ButtonLink } from '../components/Button'
-import { ServiceIcon } from '../components/ServiceIcon'
-import { StatusTag } from '../components/Status'
+import { Empty } from '../components/Empty'
 import { isOpen } from '../lib/bookings'
-import { formatDay } from '../lib/format'
 import { useBookings } from '../state/queries'
-
-function BookingRow({ booking }) {
-  return (
-    <li>
-      <Link to={`/bookings/${booking.requestId}`} className="booking-row">
-        <ServiceIcon service={booking.service} />
-        <div className="booking-row-main">
-          <strong>{booking.providerName}</strong>
-          <span>{booking.originalRequest}</span>
-        </div>
-        <StatusTag booking={booking} />
-        <time dateTime={booking.createdAt}>{formatDay(booking.createdAt)}</time>
-        <ChevronRight size={18} aria-hidden="true" />
-      </Link>
-    </li>
-  )
-}
-
-function Group({ title, bookings }) {
-  if (!bookings.length) return null
-  return (
-    <section>
-      <h2>{title}</h2>
-      <ul className="booking-list">
-        {bookings.map((booking) => (
-          <BookingRow key={booking.requestId} booking={booking} />
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 export default function Bookings() {
   const { data: bookings, isPending, isError, error, refetch } = useBookings()
@@ -52,26 +18,22 @@ export default function Bookings() {
     )
   } else if (isError) {
     content = (
-      <div className="empty">
-        <h2>Your bookings did not load</h2>
-        <p>{error.message}</p>
+      <Empty heading="h2" title="Your bookings did not load" text={error.message}>
         <Button onClick={() => refetch()}>Try again</Button>
-      </div>
+      </Empty>
     )
   } else if (!bookings.length) {
     content = (
-      <div className="empty">
-        <h2>No bookings yet</h2>
-        <p>Once you pick a business, the booking and its messages appear here.</p>
-        <ButtonLink to="/">Start a request</ButtonLink>
-      </div>
+      <Empty heading="h2" title="No bookings yet" text="Once you pick a place, the booking and its messages show up here.">
+        <ButtonLink to="/">Ask for something</ButtonLink>
+      </Empty>
     )
   } else {
     const open = bookings.filter((b) => isOpen(b.status))
     content = (
       <>
-        <Group title="Open" bookings={[...open].sort((a, b) => b.needsReply - a.needsReply)} />
-        <Group title="Past" bookings={bookings.filter((b) => !isOpen(b.status))} />
+        <BookingGroup title="On the go" bookings={[...open].sort((a, b) => b.needsReply - a.needsReply)} />
+        <BookingGroup title="Finished" bookings={bookings.filter((b) => !isOpen(b.status))} />
       </>
     )
   }
@@ -80,7 +42,7 @@ export default function Bookings() {
     <div className="page">
       <title>Bookings | RabbitaAI</title>
       <header className="page-header">
-        <h1>Bookings</h1>
+        <h1>Your bookings</h1>
       </header>
       {content}
     </div>

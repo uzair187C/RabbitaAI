@@ -7,6 +7,7 @@ import './styles/layout.css'
 import './styles/pages.css'
 import './styles/scenes.css'
 import './styles/sign-in.css'
+import './styles/bookings.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

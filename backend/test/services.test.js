@@ -29,9 +29,68 @@ test('tries the next model when an answer is not usable', async () => {
   assert.deepEqual(models, ['first', 'second']);
 });
 
+test('accepts null for the fields that do not apply', async () => {
+  const { agent, models } = agentAnswering(
+    '{"action":"search","reply":null,"queries":["plumber"],"service":null,"details":null}',
+    '{"action":"reply","reply":"Hello","queries":null,"service":null,"details":null}',
+  );
+  assert.deepEqual((await agent.understand({ message: 'leak', history: [], user })).queries, ['plumber']);
+  assert.equal((await agent.understand({ message: 'hi', history: [], user })).reply, 'Hello');
+  assert.deepEqual(models, ['first', 'first']);
+});
+
 test('gives a readable error when every model fails', async () => {
   const { agent } = agentAnswering('not json', '{}');
   await assert.rejects(agent.understand({ message: 'leak', history: [], user }), { status: 503, code: 'unavailable' });
+});
+
+const refusal = (status, message, details = []) =>
+  Object.assign(new Error(JSON.stringify({ error: { message, details } })), { name: 'ApiError', status });
+
+function agentFailing(...errors) {
+  const models = [];
+  const client = {
+    models: {
+      async generateContent({ model }) {
+        models.push(model);
+        throw errors.shift();
+      },
+    },
+  };
+  return { models, agent: createGeminiAgent({ GEMINI_MODELS: ['first', 'second'] }, client) };
+}
+
+test('says so when Google refuses the assistant key, without trying more models', async () => {
+  for (const error of [
+    refusal(400, 'API key not valid.', [{ reason: 'API_KEY_INVALID' }]),
+    refusal(401, 'Unauthenticated'),
+    refusal(403, 'Blocked'),
+  ]) {
+    const { agent, models } = agentFailing(error);
+    await assert.rejects(agent.understand({ message: 'leak', history: [], user }), /key was refused by Google/);
+    assert.deepEqual(models, ['first']);
+  }
+});
+
+test('says so when the assistant has used up its limit', async () => {
+  const { agent, models } = agentFailing(refusal(429, 'Quota'), refusal(429, 'Quota'));
+  await assert.rejects(agent.understand({ message: 'leak', history: [], user }), /limit/);
+  assert.deepEqual(models, ['first', 'second']);
+});
+
+test('an overloaded model still lets the next one answer', async () => {
+  const { agent } = agentFailing(refusal(503, 'Overloaded'), refusal(400, 'Bad request'));
+  await assert.rejects(agent.understand({ message: 'leak', history: [], user }), /busy right now/);
+});
+
+test('says so when Google refuses the Maps key', async () => {
+  const places = createGooglePlaces('key', async () =>
+    Response.json({ error: { message: 'This API is not enabled.' } }, { status: 403 }),
+  );
+  await assert.rejects(places.search(['a'], { lat: 31, lng: 74 }, { radiusKm: 5, minRating: 4 }), {
+    status: 503,
+    message: /key was refused by Google/,
+  });
 });
 
 const place = (id, lat, extra = {}) => ({

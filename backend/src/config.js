@@ -20,7 +20,7 @@ const schema = z.object({
   FIREBASE_PROJECT_ID: optional,
 
   GEMINI_API_KEY: optional,
-  GEMINI_MODELS: list('gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest'),
+  GEMINI_MODELS: list('gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-latest'),
   GOOGLE_MAPS_API_KEY: optional,
 
   MESSAGING_MODE: z.enum(['simulated', 'test']).default('simulated'),

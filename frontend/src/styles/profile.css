@@ -1,7 +1,7 @@
 /* First visit */
 .onboarding-hero {
   padding-bottom: 2rem;
-  background: var(--sunken);
+  background: var(--tint-leaf);
 }
 .onboarding-hero header {
   display: flex;

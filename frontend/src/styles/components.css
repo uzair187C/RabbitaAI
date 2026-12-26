@@ -211,7 +211,7 @@
 }
 .choice input:checked + span {
   border-color: var(--accent);
-  background: var(--sunken);
+  background: var(--tint-leaf);
   color: var(--accent);
   font-weight: 600;
 }
@@ -234,18 +234,15 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.tag-waiting,
+.tag-waiting {
+  background: var(--tint-sky);
+}
 .tag-quiet {
   background: var(--sunken-deep);
-  color: var(--ink);
 }
 .tag-good {
   background: var(--good);
   color: var(--on-good);
-}
-.tag-primary {
-  background: var(--primary);
-  color: var(--on-primary);
 }
 .tag-attention {
   background: var(--attention);
@@ -304,22 +301,28 @@
   width: 2.625rem;
 }
 .tint-peach {
-  background: var(--tint-peach);
+  --tint: var(--tint-peach);
+  background: var(--tint);
 }
 .tint-sun {
-  background: var(--tint-sun);
+  --tint: var(--tint-sun);
+  background: var(--tint);
 }
 .tint-pink {
-  background: var(--tint-pink);
+  --tint: var(--tint-pink);
+  background: var(--tint);
 }
 .tint-sky {
-  background: var(--tint-sky);
+  --tint: var(--tint-sky);
+  background: var(--tint);
 }
 .tint-leaf {
-  background: var(--tint-leaf);
+  --tint: var(--tint-leaf);
+  background: var(--tint);
 }
 .tint-lilac {
-  background: var(--tint-lilac);
+  --tint: var(--tint-lilac);
+  background: var(--tint);
 }
 
 /* Message box */

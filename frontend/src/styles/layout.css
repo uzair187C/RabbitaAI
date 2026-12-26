@@ -48,7 +48,7 @@
 }
 .topbar-area svg {
   flex: none;
-  color: var(--primary);
+  color: var(--ink-soft);
 }
 .topbar-area span {
   min-width: 0;
@@ -87,11 +87,11 @@
   color: var(--ink);
 }
 .topbar nav a.active {
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--accent);
   color: var(--ink);
 }
 .topbar nav .active svg {
-  color: var(--primary);
+  color: var(--accent);
 }
 .nav-badge {
   min-width: 1.5rem;
@@ -118,7 +118,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--sunken-deep);
+  background: var(--tint-lilac);
   font: 700 1.25rem/1 var(--font-display);
 }
 .mobile-only {

@@ -47,6 +47,8 @@
 .answer > .chat-rabbit,
 .message .chat-rabbit {
   width: 3rem;
+}
+.answer > .chat-rabbit {
   color: var(--primary);
 }
 .answer > .bubble {
@@ -111,7 +113,7 @@
 }
 .option-best {
   box-shadow:
-    inset 0 0 0 2px var(--primary),
+    inset 0 0 0 2px var(--accent),
     var(--shadow);
 }
 .option-picture {

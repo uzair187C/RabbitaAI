@@ -72,7 +72,7 @@
   align-items: center;
   gap: 2rem clamp(2rem, 6vw, 6rem);
   padding: 6rem max(1.25rem, (100% - 68rem) / 2) 5rem;
-  background: radial-gradient(75% 3.5rem at 50% 0, var(--bg) 99%, transparent) var(--sunken);
+  background: radial-gradient(75% 3.5rem at 50% 0, var(--bg) 99%, transparent) var(--tint-leaf);
 }
 .welcome-example h2 {
   font-size: clamp(2rem, 4vw, 3rem);
@@ -111,7 +111,15 @@
   height: 8rem;
   margin-bottom: 1rem;
   border-radius: var(--radius);
-  color: var(--primary);
+}
+.how-picture.tint-pink {
+  color: var(--deep-pink);
+}
+.how-picture.tint-sun {
+  color: var(--deep-sun);
+}
+.how-picture.tint-leaf {
+  color: var(--deep-leaf);
 }
 .how-picture > * {
   width: auto;

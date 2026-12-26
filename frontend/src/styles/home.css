@@ -147,38 +147,85 @@
   }
 }
 @media (max-width: 48rem) {
+  .home-hero .trail {
+    display: none;
+  }
   .home-ask {
-    padding: 0.5rem 1rem 1.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.125rem 0.5rem;
+    max-width: none;
+    padding: 0.75rem 1rem 1.5rem;
+    text-align: left;
+  }
+  .home-ask h1 {
+    grid-area: 1 / 1;
+    font-size: clamp(2rem, 9.6vw, 2.5rem);
+  }
+  .home-ask h1 span {
+    margin-bottom: 0.375rem;
+    font-size: 1rem;
+  }
+  .home-ask > .runner {
+    grid-area: 1 / 2;
+    width: clamp(5.5rem, 27vw, 7rem);
+    margin: 0;
+  }
+  .home-ask .composer {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .home-ask .composer-box {
+    padding: 0.375rem 0.375rem 0.375rem 0.625rem;
+    border-radius: 30px;
+    font-size: 1.0625rem;
+  }
+  .home-ask .location-switch {
+    justify-content: space-between;
+    margin: 0.75rem 0.25rem 0;
   }
   .home-below {
-    gap: 2.25rem;
-    padding: 0 1rem 2.5rem;
+    gap: 2rem;
+    padding: 0 1rem 2rem;
+  }
+  /* A booking under way matters more than starting another one. */
+  .home-below .live {
+    order: -1;
   }
   .home-below h2 {
     font-size: 1.5rem;
   }
+  /* The colour goes behind the picture alone, which leaves the names room to breathe. */
   .services {
-    gap: 0.5rem;
+    gap: 1rem 0.625rem;
   }
   .services button {
-    gap: 0.375rem;
-    height: 6.25rem;
-    padding: 0.25rem;
-    border-radius: 18px;
+    align-content: start;
+    gap: 0.5rem;
+    height: auto;
+    padding: 0;
+    background: none;
   }
   .services strong {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
   .services .service-art {
-    width: 4rem;
+    width: 100%;
+    padding: 9%;
+    border-radius: 20px;
+    background: var(--tint);
+  }
+  .services button:active .service-art {
+    scale: 0.96;
   }
   .live {
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem;
-    padding: 1.125rem;
+    gap: 0.875rem;
+    padding: 1rem;
+    border-radius: 24px;
   }
   .home-below .live h2 {
-    font-size: 1.25rem;
+    font-size: 1.1875rem;
   }
   .live-picture {
     width: 4rem;

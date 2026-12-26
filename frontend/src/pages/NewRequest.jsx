@@ -24,7 +24,7 @@ const SERVICES = [
   { name: 'AC repair', starter: 'My AC needs a service. ' },
   { name: 'Food', starter: 'I want food delivered tonight. ' },
   { name: 'Barber', starter: 'I need a haircut today. ' },
-  { name: 'Car mechanic', starter: 'My car needs a mechanic. ' },
+  { name: 'Mechanic', starter: 'My car needs a mechanic. ' },
   { name: 'Groceries', starter: 'I need groceries delivered. ' },
 ]
 
@@ -53,9 +53,13 @@ function LocationSwitch({ area, position, onChange }) {
   return (
     <p className="location-switch">
       {position ? <LocateFixed size={14} aria-hidden="true" /> : <MapPin size={14} aria-hidden="true" />}
-      <span>Searching near {position ? 'where you are now' : area}</span>
+      <span className="location-switch-area">
+        <span className="wide-only">Searching near </span>
+        <span className="mobile-only">Near </span>
+        {position ? 'where you are now' : area}
+      </span>
       <button type="button" className="text-button" onClick={position ? () => onChange(null) : useCurrent} disabled={isLocating}>
-        {isLocating ? 'Finding you' : position ? 'Use my saved area' : 'Use my current location'}
+        {isLocating ? 'Finding you' : position ? 'Use my saved area' : 'Use current location'}
       </button>
     </p>
   )

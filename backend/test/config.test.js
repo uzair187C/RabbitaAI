@@ -7,8 +7,6 @@ const production = {
   FRONTEND_URL: 'https://example.com/',
   MONGODB_URI: 'mongodb://db',
   FIREBASE_PROJECT_ID: 'p',
-  FIREBASE_CLIENT_EMAIL: 'e',
-  FIREBASE_PRIVATE_KEY: 'k',
   GEMINI_API_KEY: 'g',
   GOOGLE_MAPS_API_KEY: 'm',
 };
@@ -28,6 +26,10 @@ test('refuses the local sign-in on Cloud Run, even without NODE_ENV', () => {
     () => loadConfig({ ...production, NODE_ENV: undefined, K_SERVICE: 'backend', AUTH_MODE: 'local' }),
     /cannot be used in production/,
   );
+});
+
+test('refuses the sign-in emulator in production', () => {
+  assert.throws(() => loadConfig({ ...production, FIREBASE_AUTH_EMULATOR_HOST: 'localhost:9099' }), /cannot be used in production/);
 });
 
 test('has no setting that contacts real businesses', () => {

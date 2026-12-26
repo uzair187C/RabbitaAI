@@ -1,4 +1,4 @@
-import { cert, initializeApp } from 'firebase-admin/app';
+import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 
 /** Everyone who presents this token is the same made-up person. Development only. */
@@ -14,14 +14,8 @@ export function createAuth(config) {
     };
   }
 
-  const app = initializeApp({
-    credential: cert({
-      projectId: config.FIREBASE_PROJECT_ID,
-      clientEmail: config.FIREBASE_CLIENT_EMAIL,
-      privateKey: config.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-    }),
-  });
-  const firebaseAuth = getAuth(app);
+  // Checking a sign-in needs only Google's public keys and the project ID, so there is no secret to keep.
+  const firebaseAuth = getAuth(initializeApp({ projectId: config.FIREBASE_PROJECT_ID }));
   return {
     async verify(token) {
       const { uid, email, name } = await firebaseAuth.verifyIdToken(token);

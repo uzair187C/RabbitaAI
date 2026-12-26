@@ -18,8 +18,6 @@ const schema = z.object({
 
   AUTH_MODE: z.enum(['firebase', 'local']).default('firebase'),
   FIREBASE_PROJECT_ID: optional,
-  FIREBASE_CLIENT_EMAIL: optional,
-  FIREBASE_PRIVATE_KEY: optional,
 
   GEMINI_API_KEY: optional,
   GEMINI_MODELS: list('gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest'),
@@ -51,9 +49,7 @@ export function loadConfig(env = process.env) {
   const isProduction = config.NODE_ENV === 'production' || Boolean(env.K_SERVICE);
 
   const required = [];
-  if (config.AUTH_MODE === 'firebase') {
-    required.push('FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY');
-  }
+  if (config.AUTH_MODE === 'firebase') required.push('FIREBASE_PROJECT_ID');
   if (config.MESSAGING_MODE === 'test') {
     required.push(
       'WHATSAPP_PHONE_ID',
@@ -72,6 +68,10 @@ export function loadConfig(env = process.env) {
   }
   if (isProduction && config.AUTH_MODE === 'local') {
     throw new Error('AUTH_MODE=local signs everyone in without a password. It cannot be used in production.');
+  }
+  // firebase-admin reads this one by itself, and then accepts tokens that nobody signed.
+  if (isProduction && env.FIREBASE_AUTH_EMULATOR_HOST) {
+    throw new Error('FIREBASE_AUTH_EMULATOR_HOST turns off sign-in checks. It cannot be used in production.');
   }
 
   return Object.freeze({ ...config, isProduction });

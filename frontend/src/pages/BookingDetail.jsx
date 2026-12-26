@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../components/Button'
@@ -78,7 +78,8 @@ function CancelDialog({ booking, onClose }) {
   )
 }
 
-function Details({ booking }) {
+/** `onDone` runs after an action that ends in a toast, which a dialog would cover. */
+function Details({ booking, onDone }) {
   const toast = useToast()
   const [isCancelling, setIsCancelling] = useState(false)
   const complete = useBookingAction(() => api.complete(booking.requestId))
@@ -96,10 +97,11 @@ function Details({ booking }) {
     } catch {
       toast('Your browser did not allow copying.', 'error')
     }
+    onDone?.()
   }
 
   return (
-    <aside className="details" aria-label="Booking details">
+    <>
       <ServiceIcon service={booking.service} className="details-picture" />
       <div className="details-body">
         {booking.status !== 'cancelled' && <StatusSteps status={booking.status} />}
@@ -131,7 +133,7 @@ function Details({ booking }) {
           {booking.status === 'confirmed' && (
             <Button
               busy={complete.isPending}
-              onClick={() => complete.mutate(undefined, { onError: (error) => toast(error.message, 'error') })}
+              onClick={() => complete.mutate(undefined, { onError: (error) => toast(error.message, 'error'), onSettled: onDone })}
             >
               Mark as done
             </Button>
@@ -148,7 +150,7 @@ function Details({ booking }) {
         {MODE_NOTE[booking.messagingMode] && <p className="note">{MODE_NOTE[booking.messagingMode]}</p>}
       </div>
       {isCancelling && <CancelDialog booking={booking} onClose={() => setIsCancelling(false)} />}
-    </aside>
+    </>
   )
 }
 
@@ -199,7 +201,7 @@ function Reply({ booking }) {
         key={booking.question ?? starter}
         starter={booking.question ? '' : starter}
         label={booking.question ? 'Your answer' : `Message to ${booking.provider.name}`}
-        placeholder={booking.question ? 'Type your answer' : 'Add a detail or ask something'}
+        placeholder={booking.question ? 'Type your answer' : 'Write a message'}
         busy={send.isPending}
         onSend={submit}
       />
@@ -210,6 +212,8 @@ function Reply({ booking }) {
 export default function BookingDetail() {
   const { requestId } = useParams()
   const { data: booking, isPending, isError, error, refetch } = useBooking(requestId)
+  const [isShowingDetails, setIsShowingDetails] = useState(false)
+  const hideDetails = () => setIsShowingDetails(false)
 
   if (isPending) return <div className="page" aria-busy="true" aria-label="Loading the booking" />
   if (isError || !booking.provider) {
@@ -240,12 +244,23 @@ export default function BookingDetail() {
           </p>
         </div>
         <StatusTag booking={{ ...booking, needsReply: Boolean(booking.question) }} />
+        <button type="button" className="icon-button booking-info" onClick={() => setIsShowingDetails(true)} aria-label="Booking details">
+          <Info size={22} aria-hidden="true" />
+        </button>
       </header>
       <section className="thread">
         <Messages booking={booking} />
         <Reply booking={booking} />
       </section>
-      <Details booking={booking} />
+      <aside className="details" aria-label="Booking details">
+        <Details booking={booking} />
+      </aside>
+      {/* On a phone the details are behind a button, so the conversation has the screen. */}
+      {isShowingDetails && (
+        <Dialog title="Booking details" onClose={hideDetails} actions={<Button variant="secondary" onClick={hideDetails}>Close</Button>}>
+          <Details booking={booking} onDone={hideDetails} />
+        </Dialog>
+      )}
     </div>
   )
 }

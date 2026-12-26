@@ -1,3 +1,4 @@
+import { LogoMark } from './Logo'
 import { STATUS, STEPS, describeStatus } from '../lib/bookings'
 
 export function StatusTag({ booking }) {
@@ -9,12 +10,15 @@ export function StatusTag({ booking }) {
 export function StatusSteps({ status }) {
   const current = STATUS[status]?.step ?? 0
   return (
-    <ol className="steps">
-      {STEPS.map((step, index) => (
-        <li key={step} className={index <= current ? 'steps-reached' : undefined} aria-current={index === current ? 'step' : undefined}>
-          {step}
-        </li>
-      ))}
-    </ol>
+    <div className="steps" style={{ '--step': current }}>
+      <LogoMark size={26} className="steps-runner" />
+      <ol>
+        {STEPS.map((step, index) => (
+          <li key={step} className={index <= current ? 'steps-reached' : undefined} aria-current={index === current ? 'step' : undefined}>
+            {step}
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }

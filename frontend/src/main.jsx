@@ -1,5 +1,4 @@
-import '@fontsource-variable/gabarito/wght.css'
-import '@fontsource-variable/onest/wght.css'
+import '@fontsource-variable/mona-sans/wdth.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'

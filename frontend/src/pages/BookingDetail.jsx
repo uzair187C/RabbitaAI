@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '../components/Button'
 import { Composer } from '../components/Composer'
 import { Dialog } from '../components/Dialog'
 import { ProviderFacts } from '../components/ProviderFacts'
+import { ServiceIcon } from '../components/ServiceIcon'
 import { StatusSteps, StatusTag } from '../components/Status'
 import { useToast } from '../components/toastContext'
 import { api } from '../lib/api'
@@ -198,6 +199,7 @@ export default function BookingDetail() {
         <Link to="/bookings" className="icon-button" aria-label="All bookings">
           <ArrowLeft size={20} aria-hidden="true" />
         </Link>
+        <ServiceIcon service={booking.service} />
         <div>
           <h1>{booking.provider.name}</h1>
           <p>

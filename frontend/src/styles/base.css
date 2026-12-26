@@ -20,14 +20,14 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 650;
-  line-height: 1.15;
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.2;
   text-wrap: balance;
 }
 h1 {
   font-size: 1.75rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 h2 {
   font-size: 1.25rem;
@@ -72,7 +72,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 

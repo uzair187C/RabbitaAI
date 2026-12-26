@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, ButtonLink } from '../components/Button'
+import { ServiceIcon } from '../components/ServiceIcon'
 import { StatusTag } from '../components/Status'
 import { isOpen } from '../lib/bookings'
 import { formatDay } from '../lib/format'
@@ -10,6 +11,7 @@ function BookingRow({ booking }) {
   return (
     <li>
       <Link to={`/bookings/${booking.requestId}`} className="booking-row">
+        <ServiceIcon service={booking.service} />
         <div className="booking-row-main">
           <strong>{booking.providerName}</strong>
           <span>{booking.originalRequest}</span>

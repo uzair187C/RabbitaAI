@@ -1,35 +1,42 @@
+/*
+ * Two colours carry the identity: indigo ink and marigold.
+ * Marigold means "your move". Use it for the main action and for questions waiting on the
+ * customer, and nowhere else inside the app, so that it always points at what to do next.
+ */
 :root {
   color-scheme: light dark;
 
-  --font-body: 'Onest Variable', system-ui, sans-serif;
-  --font-display: 'Gabarito Variable', 'Onest Variable', system-ui, sans-serif;
+  --font-body: 'Mona Sans Variable', system-ui, sans-serif;
 
-  --mint: #3dffb0;
-  --forest: #0b3b2c;
+  --marigold: #ffb81c;
+  --indigo: #1b1842;
 
-  /* Each colour is a light value and a dark value. The dark set is the app's original palette. */
-  --bg: light-dark(#eff5f2, #0e1017);
-  --surface: light-dark(#ffffff, #171b26);
-  --sunken: light-dark(#e3ece7, #1f2433);
-  --line: light-dark(#cfdcd5, #2c3347);
-  --control-line: light-dark(#7d9489, #66718c);
-  --ink: light-dark(#0f2a20, #f2f4f8);
-  --ink-soft: light-dark(#4a6257, #a8b0c0);
+  /* Each colour is a light value and a dark value. */
+  --bg: light-dark(#f6f6fb, #110f26);
+  --surface: light-dark(#ffffff, #1d1a3b);
+  --sunken: light-dark(#e9e9f3, #2a2650);
+  --line: light-dark(#dcdbe9, #332f5c);
+  --control-line: light-dark(#8685a3, #7a76a8);
+  --ink: light-dark(#1b1842, #f4f3fb);
+  --ink-soft: light-dark(#575479, #b4b1d3);
 
-  --primary: light-dark(#0b6b4b, #3dffb0);
-  --primary-hover: light-dark(#085239, #7affca);
-  --on-primary: light-dark(#ffffff, #07140f);
-  --primary-soft: light-dark(#d3f3e4, #17392f);
-  --on-primary-soft: light-dark(#07432f, #a5f7d5);
+  --accent: light-dark(#4338b8, #b7b0ff);
+  --accent-soft: light-dark(#e6e4fb, #312b6b);
+  --on-accent-soft: light-dark(#2d248c, #dcd8ff);
 
-  --attention: light-dark(#ffe2a3, #4a3510);
-  --on-attention: light-dark(#4d3300, #ffd98a);
-  --danger: light-dark(#b3263e, #ff8095);
-  --star: light-dark(#b56a00, #ffb830);
+  --primary: var(--marigold);
+  --primary-hover: light-dark(#ffa600, #ffcb57);
+  --on-primary: var(--indigo);
 
-  --radius-small: 8px;
-  --radius: 14px;
-  --radius-bubble: 20px;
+  --attention: light-dark(#ffe6ab, #4b3708);
+  --on-attention: light-dark(#4a3000, #ffdc8f);
+  --good: light-dark(#d5f1e4, #123f35);
+  --on-good: light-dark(#0a5239, #9eebcb);
+  --danger: light-dark(#b8263f, #ff8a9d);
+  --star: light-dark(#a86200, #ffb81c);
+
+  --radius-small: 10px;
+  --radius: 16px;
 
   --nav-height: 0px;
 }

@@ -2,17 +2,19 @@ import { LocateFixed, MapPin, SquarePen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { Composer } from '../components/Composer'
+import { Runner } from '../components/Logo'
 import { ProviderOptions } from '../components/ProviderOptions'
+import { ServiceIcon } from '../components/ServiceIcon'
 import { useToast } from '../components/toastContext'
 import { getPosition } from '../lib/geolocation'
 import { useConversation } from '../state/conversation'
 import { useProfile } from '../state/queries'
 
 const EXAMPLES = [
-  'The kitchen sink is leaking and I need a plumber today',
-  'Someone to service two air conditioners this week',
-  'A large pizza delivered around 8 tonight',
-  'A deep clean of a two-bedroom flat on Saturday',
+  { service: 'Plumber', text: 'The kitchen sink is leaking and I need a plumber today' },
+  { service: 'AC repair', text: 'Someone to service two air conditioners this week' },
+  { service: 'Pizza', text: 'A large pizza delivered around 8 tonight' },
+  { service: 'Cleaner', text: 'A deep clean of a two-bedroom flat on Saturday' },
 ]
 
 /** Searches near the saved address, or near the person when they ask for that. */
@@ -72,52 +74,55 @@ export default function NewRequest() {
 
   const submit = (message) => send(message, position)
 
-  return (
-    <div className={`request ${isEmpty ? 'request-empty' : ''}`}>
-      <title>New request | RabbitaAI</title>
-      {isEmpty ? (
-        <div className="request-start">
-          <h1>What do you need done?</h1>
-          <ul className="examples">
-            {EXAMPLES.map((example) => (
-              <li key={example}>
-                <button type="button" onClick={() => submit(example)} disabled={isSearching}>
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <>
-          <header className="request-bar">
-            <h1>Your request</h1>
-            <Button variant="quiet" size="small" onClick={clear} disabled={isSearching}>
-              <SquarePen size={16} aria-hidden="true" />
-              Start over
-            </Button>
-          </header>
-          <div className="request-log" ref={log} role="log" aria-label="Conversation">
-            {entries.map((entry) => (
-              <Entry key={entry.id} entry={entry} onRetry={submit} />
-            ))}
-            {isSearching && (
-              <p className="thinking">
-                <span className="thinking-ears" aria-hidden="true">
-                  <span />
-                  <span />
-                </span>
-                Looking into it
-              </p>
-            )}
-          </div>
-        </>
-      )}
-      <div className="request-composer">
-        <Composer label="What do you need?" placeholder="Describe what you need" busy={isSearching} onSend={submit}>
-          <LocationSwitch area={profile.preferences.defaultArea} position={position} onChange={setPosition} />
-        </Composer>
+  const composer = (
+    <Composer label="What do you need?" placeholder="Describe what you need" busy={isSearching} onSend={submit}>
+      <LocationSwitch area={profile.preferences.defaultArea} position={position} onChange={setPosition} />
+    </Composer>
+  )
+
+  if (isEmpty) {
+    return (
+      <div className="request request-empty">
+        <title>New request | RabbitaAI</title>
+        <h1>What do you need done?</h1>
+        {composer}
+        <h2 className="examples-title">Or start from an example</h2>
+        <ul className="examples">
+          {EXAMPLES.map(({ service, text }) => (
+            <li key={text}>
+              <button type="button" onClick={() => submit(text)}>
+                <ServiceIcon service={service} />
+                {text}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
+    )
+  }
+
+  return (
+    <div className="request">
+      <title>New request | RabbitaAI</title>
+      <header className="request-bar">
+        <h1>Your request</h1>
+        <Button variant="quiet" size="small" onClick={clear} disabled={isSearching}>
+          <SquarePen size={16} aria-hidden="true" />
+          Start over
+        </Button>
+      </header>
+      <div className="request-log" ref={log} role="log" aria-label="Conversation">
+        {entries.map((entry) => (
+          <Entry key={entry.id} entry={entry} onRetry={submit} />
+        ))}
+        {isSearching && (
+          <p className="thinking">
+            <Runner className="thinking-runner" />
+            Looking into it
+          </p>
+        )}
+      </div>
+      <div className="request-composer">{composer}</div>
     </div>
   )
 }

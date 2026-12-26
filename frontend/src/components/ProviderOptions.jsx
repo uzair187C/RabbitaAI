@@ -57,16 +57,19 @@ export function ProviderOptions({ result }) {
   return (
     <div className="options">
       <ol className="options-list">
-        {providers.map((provider) => (
+        {providers.map((provider, index) => (
           <li key={provider.placeId} className="option">
             <div className="option-text">
-              <h3>{provider.name}</h3>
+              <div className="option-title">
+                <h3>{provider.name}</h3>
+                {index === 0 && providers.length > 1 && <span className="tag tag-accent">Best match</span>}
+              </div>
               <ProviderFacts provider={provider} />
               {provider.reason && <p>{provider.reason}</p>}
               <p className="option-address">{provider.address}</p>
             </div>
             {!bookedPlaceId && (
-              <Button variant="secondary" size="small" onClick={() => setChosen(provider)} aria-label={`Book ${provider.name}`}>
+              <Button variant={index === 0 ? 'primary' : 'secondary'} size="small" onClick={() => setChosen(provider)} aria-label={`Book ${provider.name}`}>
                 Book
               </Button>
             )}

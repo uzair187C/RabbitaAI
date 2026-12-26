@@ -59,7 +59,7 @@ export default function SignIn() {
                 {error}
               </p>
             )}
-            <p className="welcome-note">This is a demo. Bookings are simulated and no real business is contacted.</p>
+            <p className="welcome-note">This is a demo. No real business is contacted.</p>
           </div>
         </div>
         <section className="welcome-example">

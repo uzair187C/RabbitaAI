@@ -15,7 +15,7 @@ export default function Settings() {
       <header className="page-header">
         <div>
           <h1>Settings</h1>
-          <p>The more we know, the fewer questions you get.</p>
+          <p>{profile.email ? `Signed in as ${profile.email}` : 'The more we know, the fewer questions you get.'}</p>
         </div>
         <div className="mobile-only">
           <Button variant="quiet" size="small" onClick={signOut}>

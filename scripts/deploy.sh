@@ -60,7 +60,22 @@ ask() {
 }
 
 say "Keys. Nothing you paste is shown."
-ask MONGODB_URI "MongoDB address, with the new password"
+if has MONGODB_URI; then
+  ask MONGODB_URI "New MongoDB password, or a full mongodb+srv:// address"
+else
+  ask MONGODB_URI "MongoDB address, starting with mongodb+srv://"
+fi
+if [[ -n ${answers[MONGODB_URI]:-} && ${answers[MONGODB_URI]} != mongodb* ]]; then
+  # Only a password was given, so the rest of the address stays as it is on the server.
+  answers[MONGODB_URI]=$(printf '%s' "${answers[MONGODB_URI]}" | node -e '
+    const fs = require("fs")
+    const { env } = JSON.parse(fs.readFileSync(process.argv[1])).spec.template.spec.containers[0]
+    const address = env?.find((e) => e.name === "MONGODB_URI")?.value ?? ""
+    const parts = address.match(/^(mongodb(?:\+srv)?:\/\/[^:@\/]+):.*@([^@]+)$/)
+    if (!parts) process.exit(1)
+    console.log(`${parts[1]}:${encodeURIComponent(fs.readFileSync(0, "utf8"))}@${parts[2]}`)
+  ' "$work/service.json") || stop "The address on the server could not be read. Start again and paste the full mongodb+srv:// address."
+fi
 has GEMINI_API_KEY || ask GEMINI_API_KEY "Gemini key"
 has GOOGLE_MAPS_API_KEY || ask GOOGLE_MAPS_API_KEY "Google Maps key"
 

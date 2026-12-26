@@ -27,11 +27,11 @@ The first backend start downloads a temporary MongoDB, which takes a minute. Its
 every restart.
 
 Out of the box you get a made-up user, sample businesses and simple keyword rules in place of the
-AI. Add real services one at a time in `backend/.env`:
+AI. Add real services one at a time. [docs/setup.md](docs/setup.md) says where each value comes from:
 
 | To use | Set |
 | --- | --- |
-| Google sign-in | `AUTH_MODE=firebase` and the `FIREBASE_*` values, plus `VITE_AUTH_MODE=firebase` and `VITE_FIREBASE_*` in `frontend/.env` |
+| Google sign-in | `AUTH_MODE=firebase` and `FIREBASE_PROJECT_ID`, plus `VITE_AUTH_MODE=firebase` and `VITE_FIREBASE_*` in `frontend/.env` |
 | A database that keeps its data | `MONGODB_URI` |
 | Gemini as the assistant | `GEMINI_API_KEY` |
 | Real business search | `GOOGLE_MAPS_API_KEY`, with Places API (New) and Geocoding API enabled |

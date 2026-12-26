@@ -54,6 +54,9 @@ picked. Bookings from earlier versions still open, but can no longer send messag
 - **The AI decides wording and order, never facts.** Its answers are checked against a schema, and
   business details always come from Places. When it fails, the customer is asked instead.
 - **The address is shared** when a business confirms, or earlier if it asks. The booking dialog says so.
+- **Settings are kept to.** The search first stays within the distance and rating in settings. When that finds nothing it looks
+  further, and the results say so.
+- **An unfinished choice is remembered** in the browser for a week, for each person separately, and cleared by signing out.
 - **Live updates are private.** A socket needs a valid sign-in and only receives its own user's bookings.
 - **Webhooks must be signed by Meta** and come from the test number.
 - **Logs never contain** message text, addresses, phone numbers or tokens.
@@ -67,7 +70,8 @@ also has its own picture and pastel, picked in `lib/services.js` and shown by `c
 `components/Scenery.jsx` has the path around the large headings and the rabbit on its errand. Large scenes belong on the home
 page, sign-in and empty pages. Working pages, such as results and bookings, keep to small pictures.
 
-The service pictures are Fluent Emoji by Microsoft, under the MIT license in `assets/services/LICENSE`.
+The service pictures were made for RabbitaAI in Blender. A new one should match them: seen slightly from above, lit from the
+upper left, with one carrot orange part and a soft shadow on a transparent background.
 
 There are four rabbits, all in `components/Logo.jsx`, and none of them has an eye:
 

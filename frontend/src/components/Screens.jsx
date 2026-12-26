@@ -1,7 +1,7 @@
 import { useSession } from '../state/session'
 import { Button } from './Button'
 import { LogoMark } from './Logo'
-import { Errand } from './Street'
+import { Errand } from './Scenery'
 
 export const LoadingScreen = () => (
   <main className="center-screen" aria-busy="true" aria-label="Loading">

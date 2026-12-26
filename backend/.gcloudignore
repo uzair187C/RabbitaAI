@@ -1,0 +1,7 @@
+# Never uploaded when deploying to Cloud Run.
+.env
+.env.*
+env.yaml
+*-firebase-adminsdk*.json
+node_modules
+test

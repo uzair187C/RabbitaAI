@@ -67,6 +67,10 @@ they try it.
 | `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) | Simple keyword rules, in English only |
 | `MONGODB_URI` | MongoDB Atlas > Connect | Data is wiped on every restart |
 
+Google refuses old Gemini keys that have no restrictions. If the app says its key was refused, make a new one in
+[Google AI Studio](https://aistudio.google.com/apikey) and run the deploy command below, which tries both Google keys and
+asks for a new one if needed.
+
 Restrict the Maps key to those two APIs, so that it is of little use to anyone else.
 
 ## Going live

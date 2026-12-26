@@ -97,6 +97,32 @@ fi
 has GEMINI_API_KEY || ask GEMINI_API_KEY "Gemini key"
 has GOOGLE_MAPS_API_KEY || ask GOOGLE_MAPS_API_KEY "Google Maps key"
 
+# check_key NAME gemini|maps "label" "where to get a new one": tries the key and asks for another if Google refuses it.
+check_key() {
+  local key result
+  while true; do
+    key=${answers[$1]:-$(node -p '
+      JSON.parse(require("fs").readFileSync(process.argv[1])).spec.template.spec.containers[0].env
+        ?.find((e) => e.name === process.argv[2])?.value ?? ""
+    ' "$work/service.json" "$1")}
+    [ -n "$key" ] || return 0 # Kept in Secret Manager, so it cannot be read here.
+    echo "Trying the $3."
+    result=0
+    KEY=$key IS_NEW=${answers[$1]:+1} node scripts/check-key.mjs "$2" || result=$?
+    [ "$result" -ne 1 ] || echo "The key was not refused, but something is wrong. The app will have the same trouble until it is solved."
+    [ "$result" -eq 2 ] || return 0
+    echo "Google refuses this key, so the app cannot answer with it. $4"
+    unset "answers[$1]"
+    ask "$1" "New $3"
+    if [ -z "${answers[$1]:-}" ]; then
+      echo "Keeping the refused key. Requests in the app will fail until it is replaced."
+      return 0
+    fi
+  done
+}
+check_key GEMINI_API_KEY gemini "Gemini key" "Make a new one at https://aistudio.google.com/apikey"
+check_key GOOGLE_MAPS_API_KEY maps "Google Maps key" "Check it at https://console.cloud.google.com/apis/credentials: it needs Places API (New) and Geocoding API."
+
 read -rp "Send bookings to your own WhatsApp? Otherwise a simulated shop replies. [y/N] " whatsapp </dev/tty
 if [[ $whatsapp =~ ^[Yy] ]]; then
   MODE=test

@@ -79,6 +79,10 @@ describe('the saved conversation', () => {
     expect(loadConversation('ayesha', 2 * HOUR)[0].providers[0]).toEqual({ name: 'Northside', isOpen: null })
     expect(loadConversation('ayesha', 8 * 24 * HOUR)).toEqual([])
   })
+  test('is over once something was booked', () => {
+    saveConversation('ayesha', [{ ...entries[0], bookedPlaceId: 'a' }])
+    expect(loadConversation('ayesha')).toEqual([])
+  })
   test('ignores anything it cannot read', () => {
     localStorage.setItem('rabbitaai.conversation.ayesha', '{broken')
     expect(loadConversation('ayesha')).toEqual([])

@@ -12,10 +12,12 @@ export function saveConversation(uid, entries, now = Date.now()) {
   }
 }
 
+/** Brings back a choice that is still open. Once booked, the home page shows the booking instead. */
 export function loadConversation(uid, now = Date.now()) {
   try {
     const { savedAt, entries } = JSON.parse(localStorage.getItem(PREFIX + uid)) ?? {}
     if (!Array.isArray(entries) || now - savedAt > KEEP_FOR) return []
+    if (entries.findLast((e) => e.kind === 'options')?.bookedPlaceId) return []
     if (now - savedAt < HOUR) return entries
     // "Open now" was true when it was saved, which says nothing about now.
     return entries.map((e) => (e.providers ? { ...e, providers: e.providers.map((p) => ({ ...p, isOpen: null })) } : e))

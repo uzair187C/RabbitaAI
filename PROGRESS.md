@@ -6,7 +6,7 @@
 - CORS + dev API proxy fix for any localhost port
 
 ## Blocker
-- **MongoDB:** `querySrv ECONNREFUSED` — user has Atlas IP `14.1.105.173/32` only; should add `0.0.0.0/0`
+- **MongoDB:** `querySrv ECONNREFUSED` — user has Atlas IP `<your-ip>/32` only; should add `0.0.0.0/0`
 
 ## Day 4 (code ready)
 - `GET http://localhost:8080/api/test/maps` — needs `GOOGLE_MAPS_API_KEY` in backend/.env

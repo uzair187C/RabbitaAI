@@ -1,29 +1,38 @@
-import { CalendarCheck, LogOut, MessageCircle, Settings } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { CalendarCheck, House, LogOut, SlidersHorizontal } from 'lucide-react'
+import { useLayoutEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { isOpen } from '../lib/bookings'
 import { useBookings, useProfile } from '../state/queries'
 import { useSession } from '../state/session'
 import { Logo } from './Logo'
 
+const firstLetter = (name) => [...name.trim()][0]?.toUpperCase()
+
 export default function AppShell() {
   const { signOut } = useSession()
+  const { pathname } = useLocation()
   const { data: profile } = useProfile()
   const { data: bookings = [] } = useBookings()
   const waiting = bookings.filter((b) => b.needsReply && isOpen(b.status)).length
+
+  // Without this, a new page opens as far down as the last one was scrolled.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="sidebar">
-        <NavLink to="/" className="sidebar-logo" aria-label="RabbitaAI, new request">
+      <header className="topbar">
+        <NavLink to="/" className="topbar-logo" aria-label="RabbitaAI, home">
           <Logo />
         </NavLink>
         <nav aria-label="Main">
           <NavLink to="/" end>
-            <MessageCircle size={20} aria-hidden="true" />
-            New request
+            <House size={20} aria-hidden="true" />
+            Home
           </NavLink>
           <NavLink to="/bookings">
             <CalendarCheck size={20} aria-hidden="true" />
@@ -36,15 +45,15 @@ export default function AppShell() {
             )}
           </NavLink>
           <NavLink to="/settings">
-            <Settings size={20} aria-hidden="true" />
+            <SlidersHorizontal size={20} aria-hidden="true" />
             Settings
           </NavLink>
         </nav>
-        <div className="sidebar-account">
-          <div>
-            <strong>{profile.name}</strong>
-            <span>{profile.email}</span>
-          </div>
+        <div className="topbar-account">
+          <span className="avatar" aria-hidden="true">
+            {firstLetter(profile.name)}
+          </span>
+          <strong>{profile.name}</strong>
           <button type="button" className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out">
             <LogOut size={18} aria-hidden="true" />
           </button>

@@ -1,10 +1,11 @@
 import { useSession } from '../state/session'
 import { Button } from './Button'
 import { LogoMark } from './Logo'
+import { Errand } from './Street'
 
 export const LoadingScreen = () => (
   <main className="center-screen" aria-busy="true" aria-label="Loading">
-    <LogoMark size={48} />
+    <Errand />
   </main>
 )
 
@@ -12,7 +13,7 @@ export function ProblemScreen({ error, onRetry }) {
   const { signOut } = useSession()
   return (
     <main className="center-screen">
-      <LogoMark size={48} />
+      <LogoMark size={72} />
       <h1>RabbitaAI could not load</h1>
       <p>{error.message}</p>
       <div className="button-row">

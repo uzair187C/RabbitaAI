@@ -9,12 +9,10 @@ import { ChatRabbit, Runner } from '../components/Logo'
 import { ProviderFacts } from '../components/ProviderFacts'
 import { ServiceIcon } from '../components/ServiceArt'
 import { StatusSteps, StatusTag } from '../components/Status'
-import { ShopFront } from '../components/Street'
 import { useToast } from '../components/toastContext'
 import { api } from '../lib/api'
 import { MODE_NOTE, isOpen } from '../lib/bookings'
 import { formatDay, formatTime } from '../lib/format'
-import { describeService } from '../lib/services'
 import { useBooking, useBookingAction } from '../state/queries'
 
 function Messages({ booking }) {
@@ -102,7 +100,7 @@ function Details({ booking }) {
 
   return (
     <aside className="details" aria-label="Booking details">
-      <ShopFront name={booking.provider.name} drawing={describeService(booking.service).drawing} />
+      <ServiceIcon service={booking.service} className="details-picture" />
       <div className="details-body">
         {booking.status !== 'cancelled' && <StatusSteps status={booking.status} />}
         <dl>
@@ -154,9 +152,13 @@ function Details({ booking }) {
   )
 }
 
+/** They fill the message box, so the person can change the words before sending. */
+const STARTERS = ['How much will it cost?', 'Can you come earlier?', 'Please call when you arrive.']
+
 function Reply({ booking }) {
   const toast = useToast()
   const send = useBookingAction((message) => api.sendMessage(booking.requestId, message))
+  const [starter, setStarter] = useState('')
 
   if (!isOpen(booking.status)) {
     return <p className="closed-note">This booking is closed, so you can no longer send messages.</p>
@@ -168,6 +170,7 @@ function Reply({ booking }) {
   const submit = async (message) => {
     try {
       await send.mutateAsync(message)
+      setStarter('')
       return true
     } catch (error) {
       toast(error.message, 'error')
@@ -183,8 +186,18 @@ function Reply({ booking }) {
           <p>{booking.question}</p>
         </div>
       )}
+      {!booking.question && booking.status === 'confirmed' && (
+        <div className="starters" role="group" aria-label="Ideas for a message">
+          {STARTERS.map((text) => (
+            <button key={text} type="button" onClick={() => setStarter(text)}>
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
       <Composer
-        key={booking.question ?? 'message'}
+        key={booking.question ?? starter}
+        starter={booking.question ? '' : starter}
         label={booking.question ? 'Your answer' : `Message to ${booking.provider.name}`}
         placeholder={booking.question ? 'Type your answer' : 'Add a detail or ask something'}
         busy={send.isPending}

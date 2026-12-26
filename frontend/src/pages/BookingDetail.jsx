@@ -1,21 +1,26 @@
-import { ArrowLeft, CircleCheck, CircleHelp } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../components/Button'
 import { Composer } from '../components/Composer'
 import { Dialog } from '../components/Dialog'
+import { Empty } from '../components/Empty'
+import { ChatRabbit, Runner } from '../components/Logo'
 import { ProviderFacts } from '../components/ProviderFacts'
-import { ServiceIcon } from '../components/ServiceIcon'
+import { ServiceIcon } from '../components/ServiceArt'
 import { StatusSteps, StatusTag } from '../components/Status'
+import { ShopFront } from '../components/Street'
 import { useToast } from '../components/toastContext'
 import { api } from '../lib/api'
 import { MODE_NOTE, isOpen } from '../lib/bookings'
 import { formatDay, formatTime } from '../lib/format'
+import { describeService } from '../lib/services'
 import { useBooking, useBookingAction } from '../state/queries'
 
 function Messages({ booking }) {
   const end = useRef(null)
   const count = booking.messages.length
+  const isWaiting = booking.status === 'pending' && !booking.question && booking.messages.at(-1)?.from === 'assistant'
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' })
   }, [count, booking.question])
@@ -24,12 +29,26 @@ function Messages({ booking }) {
     <div className="messages" role="log" aria-label={`Messages with ${booking.provider.name}`}>
       {booking.messages.map((message) => (
         <div key={message.id} className={`message message-${message.from}`}>
+          {message.from === 'provider' ? <ServiceIcon service={booking.service} /> : <ChatRabbit />}
           <p className="message-sender">{message.from === 'provider' ? booking.provider.name : 'RabbitaAI, for you'}</p>
           <p className="bubble">{message.text}</p>
           <time dateTime={message.sentAt}>{formatTime(message.sentAt)}</time>
         </div>
       ))}
-      <div ref={end} />
+      {isWaiting && (
+        <p className="waiting">
+          <Runner />
+          Waiting to hear back from {booking.provider.name}
+        </p>
+      )}
+      {booking.status === 'confirmed' && (
+        <div className="booked" role="status">
+          <h2>You are booked in</h2>
+          <p>{booking.scheduledTime}</p>
+          <Runner />
+        </div>
+      )}
+      <div ref={end} className="messages-end" />
     </div>
   )
 }
@@ -83,50 +102,53 @@ function Details({ booking }) {
 
   return (
     <aside className="details" aria-label="Booking details">
-      {booking.status !== 'cancelled' && <StatusSteps status={booking.status} />}
-      <dl>
-        {booking.scheduledTime && (
-          <div className="details-when">
-            <dt>When</dt>
-            <dd>{booking.scheduledTime}</dd>
+      <ShopFront name={booking.provider.name} drawing={describeService(booking.service).drawing} />
+      <div className="details-body">
+        {booking.status !== 'cancelled' && <StatusSteps status={booking.status} />}
+        <dl>
+          {booking.scheduledTime && (
+            <div className="details-when">
+              <dt>When</dt>
+              <dd>{booking.scheduledTime}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Request</dt>
+            <dd>{booking.originalRequest}</dd>
           </div>
-        )}
-        <div>
-          <dt>Request</dt>
-          <dd>{booking.originalRequest}</dd>
-        </div>
-        <div>
-          <dt>Business</dt>
-          <dd>
-            {booking.provider.name}
-            <ProviderFacts provider={booking.provider} />
-            <span className="details-address">{booking.provider.address}</span>
-          </dd>
-        </div>
-        <div>
-          <dt>Reference</dt>
-          <dd>{booking.requestId}</dd>
-        </div>
-      </dl>
-      <div className="details-actions">
-        {booking.status === 'confirmed' && (
-          <Button
-            busy={complete.isPending}
-            onClick={() => complete.mutate(undefined, { onError: (error) => toast(error.message, 'error') })}
-          >
-            Mark as done
+          <div>
+            <dt>Business</dt>
+            <dd>
+              {booking.provider.name}
+              <ProviderFacts provider={booking.provider} />
+              <span className="details-address">{booking.provider.address}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>{booking.requestId}</dd>
+          </div>
+        </dl>
+        <div className="details-actions">
+          {booking.status === 'confirmed' && (
+            <Button
+              busy={complete.isPending}
+              onClick={() => complete.mutate(undefined, { onError: (error) => toast(error.message, 'error') })}
+            >
+              Mark as done
+            </Button>
+          )}
+          <Button variant="secondary" onClick={copy}>
+            Copy details
           </Button>
-        )}
-        <Button variant="secondary" onClick={copy}>
-          Copy details
-        </Button>
-        {isOpen(booking.status) && (
-          <Button variant="quiet-danger" onClick={() => setIsCancelling(true)}>
-            Cancel booking
-          </Button>
-        )}
+          {isOpen(booking.status) && (
+            <Button variant="quiet-danger" onClick={() => setIsCancelling(true)}>
+              Cancel booking
+            </Button>
+          )}
+        </div>
+        {MODE_NOTE[booking.messagingMode] && <p className="note">{MODE_NOTE[booking.messagingMode]}</p>}
       </div>
-      {MODE_NOTE[booking.messagingMode] && <p className="note">{MODE_NOTE[booking.messagingMode]}</p>}
       {isCancelling && <CancelDialog booking={booking} onClose={() => setIsCancelling(false)} />}
     </aside>
   )
@@ -157,7 +179,7 @@ function Reply({ booking }) {
     <div className={booking.question ? 'reply reply-asked' : 'reply'}>
       {booking.question && (
         <div className="question" role="alert">
-          <CircleHelp size={20} aria-hidden="true" />
+          <ChatRabbit />
           <p>{booking.question}</p>
         </div>
       )}
@@ -179,15 +201,13 @@ export default function BookingDetail() {
   if (isPending) return <div className="page" aria-busy="true" aria-label="Loading the booking" />
   if (isError || !booking.provider) {
     return (
-      <div className="page empty">
-        <h1>This booking did not load</h1>
-        <p>{error?.message ?? 'No business has been picked for this request.'}</p>
-        <div className="button-row">
+      <div className="page">
+        <Empty title="This booking did not load" text={error?.message ?? 'No business has been picked for this request.'}>
           {error?.status !== 404 && <Button onClick={() => refetch()}>Try again</Button>}
           <ButtonLink variant="secondary" to="/bookings">
             All bookings
           </ButtonLink>
-        </div>
+        </Empty>
       </div>
     )
   }
@@ -209,14 +229,6 @@ export default function BookingDetail() {
         <StatusTag booking={{ ...booking, needsReply: Boolean(booking.question) }} />
       </header>
       <section className="thread">
-        {booking.status === 'confirmed' && (
-          <p className="confirmed-banner" role="status">
-            <CircleCheck size={20} aria-hidden="true" />
-            <span>
-              <strong>Booked.</strong> {booking.scheduledTime}
-            </span>
-          </p>
-        )}
         <Messages booking={booking} />
         <Reply booking={booking} />
       </section>

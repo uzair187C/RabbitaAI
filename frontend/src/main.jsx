@@ -10,6 +10,7 @@ import './styles/sign-in.css'
 import './styles/home.css'
 import './styles/request.css'
 import './styles/bookings.css'
+import './styles/booking.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

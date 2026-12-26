@@ -1,0 +1,323 @@
+.booking {
+  flex: 1;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 22rem;
+  grid-template-areas: 'header header' 'thread details';
+  gap: 0 1.5rem;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 2rem 1.5rem;
+}
+.booking-header {
+  position: sticky;
+  top: var(--top-height);
+  z-index: 2;
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 0 1rem;
+  background: var(--bg);
+}
+.booking-header > div {
+  flex: 1;
+  min-width: 0;
+}
+.booking-header h1 {
+  overflow: hidden;
+  font-size: 1.625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.booking-header p {
+  color: var(--ink-soft);
+}
+
+.thread {
+  grid-area: thread;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.booked {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.5rem 10rem 1.5rem 1.75rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--good);
+  color: var(--on-good);
+}
+.booked h2 {
+  font-size: 1.875rem;
+}
+.booked p {
+  font-size: 1.125rem;
+}
+.booked .runner {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 1rem;
+  width: 5.5rem;
+}
+.messages {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.75rem;
+}
+/* Keeps the latest message clear of the reply box, which stays in view below it. */
+.messages-end {
+  scroll-margin-bottom: 12rem;
+}
+.message {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.25rem 0.75rem;
+}
+.message > .service-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+.message > .service-icon svg {
+  width: 1.75rem;
+}
+.message > :first-child {
+  grid-row: 1 / 3;
+  align-self: end;
+}
+.message time,
+.message-sender {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+.message .bubble {
+  grid-column: 2;
+  background: var(--bg);
+}
+.message-provider .bubble {
+  border-bottom-left-radius: 6px;
+}
+.message-assistant {
+  grid-template-columns: minmax(0, 1fr) 3rem;
+  justify-items: end;
+}
+.message-assistant > :first-child {
+  grid-column: 2;
+}
+.message-assistant > :not(:first-child) {
+  grid-column: 1;
+}
+.message-assistant .bubble {
+  border-bottom-right-radius: 6px;
+  background: var(--tint-pink);
+}
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-soft);
+}
+.waiting .runner {
+  width: 3rem;
+  color: var(--primary);
+  animation: hop-small 700ms ease-in-out infinite;
+}
+@keyframes hop-small {
+  0%,
+  100% {
+    transform: translateY(2px) rotate(4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+}
+
+.reply {
+  position: sticky;
+  bottom: var(--nav-height);
+  padding: 1rem 1.5rem 1.5rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--surface);
+}
+.reply-asked {
+  border-radius: var(--radius);
+  background: var(--attention);
+  color: var(--on-attention);
+}
+.reply-asked .composer {
+  color: var(--ink);
+}
+.question {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0 0.875rem;
+  font: 700 1.25rem/1.25 var(--font-display);
+}
+.question .chat-rabbit {
+  flex: none;
+  width: 2.75rem;
+}
+.closed-note {
+  padding: 1rem 1.75rem 1.75rem;
+  color: var(--ink-soft);
+}
+
+.details {
+  grid-area: details;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--top-height) + 6rem);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.details > .shop-front {
+  width: 100%;
+  height: 7.5rem;
+}
+.details-body {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+.details dl {
+  display: grid;
+  gap: 1rem;
+}
+.details dt {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.details dd {
+  overflow-wrap: anywhere;
+}
+.details-when dd {
+  font: 700 1.5rem/1.2 var(--font-display);
+}
+.details-address {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.details-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* The path a booking takes. The rabbit has run as far as the current stage. */
+.steps {
+  position: relative;
+  padding-top: 2.5rem;
+}
+.steps .runner {
+  position: absolute;
+  top: 0;
+  left: calc((var(--step) + 0.5) * 100% / 3 - 1.375rem);
+  width: 2.75rem;
+  color: var(--primary);
+  transition: left 700ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.steps li {
+  position: relative;
+  padding-top: 1.125rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.steps li::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.5rem;
+  background: var(--sunken);
+  content: '';
+}
+.steps li:first-child::before {
+  border-radius: 999px 0 0 999px;
+}
+.steps li:last-child::before {
+  border-radius: 0 999px 999px 0;
+}
+.steps .steps-reached {
+  color: var(--ink);
+}
+.steps .steps-reached::before {
+  background: var(--primary);
+}
+.steps [aria-current] {
+  font-weight: 700;
+}
+
+@media (max-width: 64rem) {
+  .booking {
+    grid-template: auto 1fr auto / minmax(0, 1fr);
+    grid-template-areas: 'header' 'thread' 'details';
+    gap: 0 0;
+  }
+  .details {
+    position: static;
+    align-self: auto;
+    margin-top: 1.5rem;
+  }
+}
+@media (max-width: 48rem) {
+  .messages-end {
+    scroll-margin-bottom: 18rem;
+  }
+  .booking {
+    padding: 0 0.75rem 1.25rem;
+  }
+  .booking-header {
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+  }
+  .booking-header h1 {
+    font-size: 1.25rem;
+  }
+  .booking-header p,
+  .booking-header .service-icon {
+    display: none;
+  }
+  .messages {
+    padding: 1.25rem 1rem;
+  }
+  .message {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.25rem 0.5rem;
+  }
+  .message-assistant {
+    grid-template-columns: minmax(0, 1fr) 2.25rem;
+  }
+  .message .chat-rabbit,
+  .message > .service-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .reply {
+    padding: 0.875rem 1rem 1rem;
+  }
+  .booked {
+    padding: 1.25rem 7rem 1.25rem 1.25rem;
+  }
+  .booked h2 {
+    font-size: 1.5rem;
+  }
+  .booked .runner {
+    right: 1rem;
+    width: 4.75rem;
+  }
+}

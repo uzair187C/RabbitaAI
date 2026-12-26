@@ -1,155 +1,75 @@
-import { useEffect, useState, useCallback } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { onAuthStateChanged } from 'firebase/auth'
-import { auth } from './firebase'
-import { apiUrl } from './lib/api'
-import SplashScreen from './components/SplashScreen'
-import Login from './components/Login'
-import ProfileSetup from './components/ProfileSetup'
-import HomeScreen from './components/HomeScreen'
-import BookingFeed from './components/BookingFeed'
-import HistoryScreen from './components/HistoryScreen'
-import RabbitaLogo from './components/icons/RabbitaLogo'
-import './App.css'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import AppShell from './components/AppShell'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { LoadingScreen, ProblemScreen } from './components/Screens'
+import { ToastProvider } from './components/Toast'
+import BookingDetail from './pages/BookingDetail'
+import Bookings from './pages/Bookings'
+import NewRequest from './pages/NewRequest'
+import NotFound from './pages/NotFound'
+import Onboarding from './pages/Onboarding'
+import Settings from './pages/Settings'
+import SignIn from './pages/SignIn'
+import { ConversationProvider } from './state/ConversationProvider'
+import { LiveUpdates } from './state/LiveUpdates'
+import { useProfile } from './state/queries'
+import { SessionProvider } from './state/SessionProvider'
+import { useSession } from './state/session'
 
-// Standalone wrapper for BookingFeed when accessed via direct route
-function BookingFeedPage() {
-  const navigate = useNavigate()
-  return <BookingFeed onBack={() => navigate('/home', { replace: true })} />
-}
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // Retrying helps with a dropped connection, not with a request the server refused.
+      retry: (count, error) => count < 2 && (!error.status || error.status >= 500),
+    },
+  },
+})
 
-function AppRoutes() {
-  const [user, setUser] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    return onAuthStateChanged(auth, async (fbUser) => {
-      setReady(false)
-      if (!fbUser) {
-        setUser(null)
-        setProfile(null)
-        setReady(true)
-        return
-      }
-      setUser(fbUser)
-      try {
-        const token = await fbUser.getIdToken()
-        let res = await fetch(apiUrl('/api/user/profile'), {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (!res.ok) {
-          res = await fetch(apiUrl('/api/auth/verify'), {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}` },
-          })
-        }
-        if (res.ok) setProfile(await res.json())
-        else setProfile(null)
-      } catch {
-        setProfile(null)
-      }
-      setReady(true)
-    })
-  }, [])
-
-  if (!ready) {
-    return (
-      <div className="app-loading" id="app-loading">
-        <div className="app-loading-logo">
-          <div className="app-loading-glow" />
-          <RabbitaLogo size={48} color="var(--brand-primary)" />
-        </div>
-        <p className="app-loading-brand">RabbitaAI</p>
-        <div className="app-loading-dots">
-          <div className="app-loading-dot" />
-          <div className="app-loading-dot" />
-          <div className="app-loading-dot" />
-        </div>
-      </div>
-    )
-  }
-
-  const needsSetup = user && !profile?.phone
-  const setupUser = profile || {
-    name: user?.displayName || user?.email?.split('@')[0] || '',
-    email: user?.email,
-  }
+function SignedInApp() {
+  const profile = useProfile()
+  if (profile.isPending) return <LoadingScreen />
+  if (profile.isError) return <ProblemScreen error={profile.error} onRetry={profile.refetch} />
+  if (!profile.data.profileComplete) return <Onboarding profile={profile.data} />
 
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={
-          user ? (
-            <Navigate to={needsSetup ? '/setup' : '/home'} replace />
-          ) : (
-            <Login onAuthed={(u) => setProfile(u)} />
-          )
-        }
-      />
-      <Route
-        path="/setup"
-        element={
-          !user ? (
-            <Navigate to="/login" replace />
-          ) : needsSetup ? (
-            <ProfileSetup user={setupUser} onComplete={setProfile} />
-          ) : (
-            <Navigate to="/home" replace />
-          )
-        }
-      />
-      <Route
-        path="/home"
-        element={
-          !user ? (
-            <Navigate to="/login" replace />
-          ) : needsSetup ? (
-            <Navigate to="/setup" replace />
-          ) : (
-            <HomeScreen user={profile} />
-          )
-        }
-      />
-
-      <Route
-        path="/booking/:requestId"
-        element={
-          !user ? <Navigate to="/login" replace /> : <BookingFeedPage />
-        }
-      />
-      <Route
-        path="/history"
-        element={
-          !user ? <Navigate to="/login" replace /> : (
-            <div style={{ height: '100dvh', overflowY: 'auto', background: 'var(--bg-0)' }}>
-              <HistoryScreen />
-            </div>
-          )
-        }
-      />
-      <Route
-        path="*"
-        element={
-          <Navigate
-            to={!user ? '/login' : needsSetup ? '/setup' : '/home'}
-            replace
-          />
-        }
-      />
-    </Routes>
+    <ConversationProvider>
+      <LiveUpdates />
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<NewRequest />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="bookings/:requestId" element={<BookingDetail />} />
+          <Route path="settings" element={<Settings />} />
+          {/* Addresses used by the previous version. */}
+          <Route path="home" element={<Navigate to="/" replace />} />
+          <Route path="history" element={<Navigate to="/bookings" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </ConversationProvider>
   )
 }
 
-export default function App() {
-  const [splashDone, setSplashDone] = useState(false)
-  const handleSplashFinish = useCallback(() => setSplashDone(true), [])
+function Root() {
+  const { status } = useSession()
+  if (status === 'loading') return <LoadingScreen />
+  return status === 'signed-in' ? <SignedInApp /> : <SignIn />
+}
 
+export default function App() {
   return (
-    <BrowserRouter>
-      {!splashDone && <SplashScreen onFinish={handleSplashFinish} />}
-      <AppRoutes />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <SessionProvider>
+            <BrowserRouter>
+              <Root />
+            </BrowserRouter>
+          </SessionProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   )
 }

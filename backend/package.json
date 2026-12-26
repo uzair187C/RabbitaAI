@@ -1,22 +1,36 @@
 {
-  "name": "serveai-backend",
-  "version": "1.0.0",
+  "name": "rabbitaai-backend",
+  "version": "2.0.0",
   "private": true,
-  "type": "commonjs",
-  "main": "index.js",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node index.js",
-    "dev": "node index.js"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "lint": "eslint .",
+    "test": "node --test --test-timeout=60000 \"test/*.test.js\""
   },
   "dependencies": {
-    "@google/genai": "^2.8.0",
-    "@googlemaps/google-maps-services-js": "^3.4.1",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "firebase-admin": "^13.0.2",
-    "mongoose": "^8.9.3",
-    "socket.io": "^4.8.1"
+    "@google/genai": "^2.32.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^8.3.1",
+    "mongoose": "^9.13.6",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mongodb-memory-server-core": "^12.1.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
   }
 }

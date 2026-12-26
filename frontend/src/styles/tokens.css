@@ -1,0 +1,62 @@
+/*
+ * Open white pages with one strong colour. To give the app another main colour, change the
+ * lines under "Main colour" and nothing else, then the same values in index.html, public/manifest.json
+ * and public/favicon.svg.
+ */
+:root {
+  color-scheme: light dark;
+
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Gabarito Variable', 'Figtree Variable', system-ui, sans-serif;
+
+  /* Each colour is a light value and a dark value. */
+
+  /* Main colour */
+  --primary: light-dark(#cf4700, #ff8f52);
+  --primary-hover: light-dark(#b23c00, #ffa673);
+  --on-primary: light-dark(#ffffff, #2a1206);
+  --accent: light-dark(#b23c00, #ffac7d);
+  --mine: light-dark(#cf4700, #a8430f);
+  --sunken: light-dark(#fff3ea, #30231b);
+  --sunken-deep: light-dark(#fbdcc6, #4b3527);
+  --trail: light-dark(#f8c9a6, #5a3d2b);
+  --rabbit-light: #ff9447;
+  --rabbit-deep: #db4d00;
+
+  --bg: light-dark(#ffffff, #17110e);
+  --surface: light-dark(#ffffff, #211916);
+  --line: light-dark(#efe6df, #3b2f28);
+  --control-line: light-dark(#94827a, #8f7a6d);
+  --ink: light-dark(#271912, #fbf1ea);
+  --ink-soft: light-dark(#6b5b52, #c7b5a9);
+
+  --attention: light-dark(#ffe6ab, #f3c863);
+  --on-attention: #422b00;
+  --good: light-dark(#e1f3e4, #1c3f2e);
+  --on-good: light-dark(#176038, #b4eecb);
+  --danger: light-dark(#b3203a, #ff9aa8);
+  --on-danger: light-dark(#ffffff, #2a1206);
+  --star: light-dark(#d07c00, #ffbe4d);
+
+  /* Service colours */
+  --tint-peach: light-dark(#fdeadd, #45301f);
+  --tint-sun: light-dark(#fbf1d0, #42391b);
+  --tint-pink: light-dark(#fce7e8, #472a2d);
+  --tint-sky: light-dark(#e4f0fa, #22384a);
+  --tint-leaf: light-dark(#e3f4e7, #213f30);
+  --tint-lilac: light-dark(#eeeafa, #352f4d);
+
+  --radius-small: 14px;
+  --radius: 22px;
+  --shadow: 0 18px 40px -20px light-dark(rgb(90 45 15 / 35%), rgb(0 0 0 / 70%));
+
+  --top-height: 5rem;
+  --nav-height: 0px;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --top-height: 0px;
+    --nav-height: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}

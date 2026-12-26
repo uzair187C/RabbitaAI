@@ -1,0 +1,246 @@
+.request {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+.request-bar {
+  position: sticky;
+  top: var(--top-height);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 0 0.75rem;
+  background: var(--bg);
+}
+.request-bar h1 {
+  font-size: 1.75rem;
+}
+.request-log {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.5rem;
+  padding: 0.75rem 0 2rem;
+}
+.request-log > * {
+  scroll-margin-top: calc(var(--top-height) + 5rem);
+}
+.bubble-mine {
+  justify-self: end;
+  border-bottom-right-radius: 6px;
+  background: var(--mine);
+  color: #ffffff;
+}
+
+/* RabbitaAI speaking: its bubble rabbit, then what it says. */
+.answer {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1rem 0.75rem;
+}
+.answer > .chat-rabbit,
+.message .chat-rabbit {
+  width: 3rem;
+  color: var(--primary);
+}
+.answer > .bubble {
+  align-self: center;
+  border-bottom-left-radius: 6px;
+}
+.answer > .button,
+.answer > .options,
+.answer > .errand {
+  grid-column: 2;
+}
+.answer > .button {
+  justify-self: start;
+}
+.answer-error {
+  color: var(--danger);
+}
+.request-composer {
+  position: sticky;
+  bottom: var(--nav-height);
+  z-index: 1;
+  padding: 0.75rem 0 1.25rem;
+  background: var(--bg);
+}
+.location-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  margin: 0.75rem 0 0 1rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.options-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.options-note {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--tint-sun);
+}
+.options-list {
+  display: grid;
+  gap: 0.875rem;
+}
+.option {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.option-best {
+  box-shadow:
+    inset 0 0 0 2px var(--primary),
+    var(--shadow);
+}
+.option-picture {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 7.5rem;
+  border-radius: 16px;
+}
+.option-picture .service-art {
+  width: 6.75rem;
+}
+.option-text {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.option-text .tag {
+  justify-self: start;
+}
+.option-address,
+.options-source {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.options-source {
+  margin-top: 0.75rem;
+}
+
+/* On a narrow screen the places sit between the conversation and the message box. */
+.request-chat {
+  display: contents;
+}
+.request > .options {
+  order: 1;
+  margin-bottom: 1.5rem;
+}
+.request-composer {
+  order: 2;
+}
+
+/* On a wide one the conversation is a panel on the left, and the places are on the right. */
+@media (min-width: 64.01rem) {
+  .request-with-options {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 24rem minmax(0, 1fr);
+    column-gap: 2rem;
+    max-width: 78rem;
+    padding: 0 2.5rem 1.5rem;
+  }
+  .request-with-options .request-bar {
+    grid-column: 1 / -1;
+  }
+  .request-with-options .request-chat {
+    position: sticky;
+    top: calc(var(--top-height) + 4.5rem);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--top-height) - 6rem);
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--sunken);
+  }
+  .request-with-options .request-log {
+    padding: 1.25rem;
+    overflow-y: auto;
+  }
+  .request-with-options .request-log > * {
+    scroll-margin-top: 1.25rem;
+  }
+  .request-with-options .request-log .bubble:not(.bubble-mine) {
+    background: var(--surface);
+  }
+  .request-with-options .request-composer {
+    position: static;
+    padding: 0.75rem 1.25rem 1.25rem;
+    background: none;
+  }
+  .request-with-options > .options {
+    margin: 0;
+    padding-top: 0.5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .request {
+    padding: 0 1rem;
+  }
+  .request-bar h1 {
+    font-size: 1.5rem;
+  }
+  .request-composer {
+    padding-bottom: 1rem;
+  }
+  .answer {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+  .answer > .chat-rabbit {
+    width: 2.5rem;
+  }
+  .answer > .options,
+  .answer > .errand {
+    grid-column: 1 / -1;
+  }
+  .request-with-options .request-log {
+    flex: none;
+  }
+  /* Leaves more of the screen for the places. */
+  .request-with-options .location-switch {
+    display: none;
+  }
+  .options-header h2 {
+    font-size: 1.375rem;
+  }
+  .option {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem 0.875rem;
+    padding: 0.75rem;
+  }
+  .option-picture {
+    align-self: start;
+    min-height: 0;
+    height: 4.5rem;
+  }
+  .option-picture .service-art {
+    width: 3.75rem;
+  }
+  .option > .button {
+    grid-column: 1 / -1;
+  }
+}

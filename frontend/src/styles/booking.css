@@ -19,6 +19,8 @@
   gap: 0.75rem;
   padding: 1.25rem 0 1rem;
   background: var(--bg);
+  /* Plain from edge to edge, so the texture does not stop at the sides of the column. */
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vw;
 }
 .booking-header > div {
   flex: 1;

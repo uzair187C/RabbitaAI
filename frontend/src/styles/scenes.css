@@ -120,6 +120,13 @@
   }
 }
 
+/* Where the path is drawn, it has the space to itself: two sets of lines would tangle. */
+@media (min-width: 60.01rem) {
+  .home-hero,
+  .welcome {
+    background: linear-gradient(var(--bg) 85%, transparent);
+  }
+}
 @media (max-width: 60rem) {
   .trail svg {
     display: none;

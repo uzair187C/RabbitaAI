@@ -25,6 +25,7 @@
 
   --bg: light-dark(#ffffff, #17110e);
   --surface: light-dark(#ffffff, #211916);
+  --texture: light-dark(#f3ebe4, #2a1f19);
   --line: light-dark(#efe6df, #3b2f28);
   --control-line: light-dark(#94827a, #8f7a6d);
   --ink: light-dark(#271912, #fbf1ea);

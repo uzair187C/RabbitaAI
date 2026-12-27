@@ -15,6 +15,16 @@ body {
   font: 400 1rem/1.55 var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
+/* Faint map contours behind every page. The drawing is a mask, so it takes its colour from the theme. */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--texture);
+  mask: url('../assets/contours.svg');
+  pointer-events: none;
+  content: '';
+}
 
 h1,
 h2,

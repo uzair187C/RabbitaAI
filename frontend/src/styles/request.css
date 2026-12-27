@@ -16,6 +16,8 @@
   justify-content: space-between;
   padding: 1.25rem 0 0.75rem;
   background: var(--bg);
+  /* Plain from edge to edge, so the texture does not stop at the sides of the column. */
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vw;
 }
 .request-bar h1 {
   font-size: 1.75rem;
@@ -70,6 +72,7 @@
   z-index: 1;
   padding: 0.75rem 0 1.25rem;
   background: var(--bg);
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vw;
 }
 .location-switch {
   display: flex;
@@ -189,6 +192,7 @@
     position: static;
     padding: 0.75rem 1.25rem 1.25rem;
     background: none;
+    border-image: none;
   }
   .request-with-options > .options {
     margin: 0;
